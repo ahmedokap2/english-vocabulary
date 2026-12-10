@@ -166,7 +166,22 @@
     var b = document.getElementById('oq-tg-open');
     if (b && !b.__oqBound) { b.__oqBound = 1; b.addEventListener('click', askUnitSet); }
   }
+  function addCard(){
+    var grid = document.querySelector('#view-games-hub .games');
+    if (!grid) return;
+    if (grid.querySelector('#oq-tg-open')) { bindCard(); return; }
+    var a = document.createElement('article');
+    a.className = 'panel activity';
+    a.innerHTML = '<span class="game-badge">TEAMS \u00b7 BOARD</span><h2>Team Game</h2>' +
+      '<p>Play the words of this unit on the board in teams, with an explanation under every answer.</p>' +
+      '<button type="button" id="oq-tg-open">Open the board</button>';
+    grid.insertBefore(a, grid.firstChild);
+    bindCard();
+  }
 
-  function boot(){ bindCard(); setTimeout(bindCard, 600); setTimeout(bindCard, 1800); }
+  function boot(){ addCard(); [200,600,1200,2500,4000].forEach(function(t){ setTimeout(addCard, t); });
+    try { var nav = navigate; navigate = function(v,p){ var r = nav.apply(this, arguments); if (v === 'games-hub') setTimeout(addCard, 60); return r; }; } catch(e){}
+  }
+  document.addEventListener('click', function(e){ if (e.target && e.target.closest && e.target.closest('[data-action="games"],#nav-games')) setTimeout(addCard, 80); }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
