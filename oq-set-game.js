@@ -15,7 +15,6 @@
     '#oq-sg iframe{display:block;width:100%;height:calc(100% - 52px);border:0;background:#fff}',
     '#oq-sg .sg-load{position:absolute;inset:52px 0 0 0;display:flex;align-items:center;justify-content:center;color:#fff;font:600 16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0d2438}',
     '#oq-sg.ready .sg-load{display:none}',
-    '.oq-sg-card{cursor:pointer}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -28,12 +27,24 @@
 
   function shuffle(a){ for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 
+  function defOf(word){
+    try { var w = byWord.get(word); return w ? String(w.def).replace(/[.\s]+$/, '') : ''; } catch(e){ return ''; }
+  }
   function buildGame(unit, set){
     var list = (ITEMS[unit + '-' + set] || []).slice();
     shuffle(list);
     var qs = list.map(function(it){
       var opts = shuffle(it.o.slice());
-      return { q: it.q, c: opts, a: opts.indexOf(it.a), p: 15 };
+      var def = defOf(it.w);
+      var why = def ? ('It means \u201c' + def + '\u201d, which fits this sentence.') : '';
+      var e = opts.map(function(o){
+        if (o === it.a) return '';
+        var dd = defOf(o);
+        if (dd) return '\u201c' + dd + '\u201d is what ' + o + ' means, which is not right in this sentence.';
+        if (it.q.indexOf('______') >= 0) return '\u201c' + it.q.replace('______', o) + '\u201d does not work: ' + o + ' does not mean \u201c' + def + '\u201d.';
+        return o + ' is not right here: the answer needs a word meaning \u201c' + def + '\u201d.';
+      });
+      return { q: it.q, c: opts, a: opts.indexOf(it.a), p: 15, w: why, e: e };
     });
     return { title: 'Unit ' + unit + ' · Set ' + set, desc: 'Vocabulary in context', qs: qs };
   }
@@ -151,19 +162,11 @@
     root.className = 'on ready';
   }
 
-  function addCard(){
-    var hubs = document.querySelectorAll('#view-games-hub .activity-cards, #view-games-hub .cards, #view-games-hub');
-    var host = null;
-    for (var i = 0; i < hubs.length; i++){ if (hubs[i].querySelector('.activity-card, .card, button')) { host = hubs[i]; break; } }
-    if (!host || host.querySelector('.oq-sg-card')) return;
-    var card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'activity-card oq-sg-card';
-    card.innerHTML = '<strong>Team game</strong><span>Play this unit’s words on the board</span>';
-    card.addEventListener('click', askUnitSet);
-    host.appendChild(card);
+  function bindCard(){
+    var b = document.getElementById('oq-tg-open');
+    if (b && !b.__oqBound) { b.__oqBound = 1; b.addEventListener('click', askUnitSet); }
   }
 
-  function boot(){ addCard(); setTimeout(addCard, 600); setTimeout(addCard, 1800); }
+  function boot(){ bindCard(); setTimeout(bindCard, 600); setTimeout(bindCard, 1800); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
