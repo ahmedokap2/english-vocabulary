@@ -104,6 +104,13 @@
         if (id) w.go('setup', { gid: id });
         var nav = d.getElementById('nav');
         if (nav) nav.style.display = 'none';
+        try {
+          if (!d.getElementById('oq-sg-in')) {
+            var st = d.createElement('style'); st.id = 'oq-sg-in';
+            st.textContent = '.top{position:sticky;top:0;z-index:60;background:#0d2438;padding:.4rem 0 .45rem;margin:0 0 .5rem}';
+            (d.head || d.documentElement).appendChild(st);
+          }
+        } catch(e){}
         root.className = 'on ready';
       } catch(e){ return setTimeout(step, 100); }
     })();
