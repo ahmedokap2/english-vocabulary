@@ -179,8 +179,16 @@
     bindCard();
   }
 
-  function boot(){ addCard(); [200,600,1200,2500,4000].forEach(function(t){ setTimeout(addCard, t); });
-    try { var nav = navigate; navigate = function(v,p){ var r = nav.apply(this, arguments); if (v === 'games-hub') setTimeout(addCard, 60); return r; }; } catch(e){}
+  function watchGrid(){
+    var grid = document.querySelector('#view-games-hub .games');
+    if (!grid) { setTimeout(watchGrid, 300); return; }
+    addCard();
+    if (grid.__oqWatched) return; grid.__oqWatched = 1;
+    var mo = new MutationObserver(function(){ if (!grid.querySelector('#oq-tg-open')) addCard(); });
+    mo.observe(grid, { childList: true });
+  }
+  function boot(){ addCard(); [200,600,1200,2500,4000,8000].forEach(function(t){ setTimeout(addCard, t); });
+    watchGrid();
   }
   document.addEventListener('click', function(e){ if (e.target && e.target.closest && e.target.closest('[data-action="games"],#nav-games')) setTimeout(addCard, 80); }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
