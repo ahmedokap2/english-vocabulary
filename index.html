@@ -1936,8 +1936,15 @@ html[data-theme=dark] .toast{background:#12233a}
   #oq-more-panel #nav-xp::before{content:'Participation XP';font-weight:700}
   #oq-more-panel #visit-counter{padding:10px 12px}
   #theme-toggle span{display:none}
+
   #theme-toggle{padding:.4rem .5rem}
 }
+html.oq-nav-compact #oq-more{display:inline-flex;align-items:center;gap:5px;margin-left:auto;flex:none;padding:.4rem .6rem;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.38);color:#fff;border-radius:8px;min-height:40px;font-size:.85rem}
+html.oq-nav-compact #oq-more[aria-expanded=true]{background:rgba(255,255,255,.24)}
+html.oq-nav-compact #main-header .brand small{display:none}
+html.oq-nav-compact #main-header .brand img{width:32px;height:32px}
+html.oq-nav-compact #main-header .brand strong{font-size:1rem;white-space:nowrap}
+html.oq-nav-compact #main-header nav{gap:.15rem}
 </style>
 
 <script id="oq-nav-compact-js">
