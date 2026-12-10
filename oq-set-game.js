@@ -116,6 +116,18 @@
     })();
   }
 
+  function appUnit(){
+    try{
+      if(window.oqGetUnit){var cu=Number(window.oqGetUnit());if(cu>=1&&cu<=15)return cu;}
+      var b=document.getElementById('current-unit-badge');
+      if(b){var m=/(\d+)/.exec(b.textContent||'');if(m)return parseInt(m[1],10);}
+      var k=null;
+      try{var rem=JSON.parse(localStorage.getItem('ov5_active_profile')||'null');if(rem&&rem.key)k=rem.key;}catch(e){}
+      if(!k){try{k=sessionStorage.getItem('active-oqab');}catch(e){}}
+      if(k){var rec=JSON.parse(localStorage.getItem(k)||'null');if(rec&&rec.unit)return parseInt(rec.unit,10);}
+    }catch(e){}
+    return 1;
+  }
   function unitSetFromDom(){
     var u = 1, s = 1;
     var su = document.getElementById('oq-sg-unit') || document.querySelector('[data-oq-unit]');
@@ -151,7 +163,8 @@
       l.appendChild(s2);
       return l;
     }
-    row.appendChild(sel('oq-sg-unit', 15, 'Unit'));
+    var unitLabel=sel('oq-sg-unit', 15, 'Unit');row.appendChild(unitLabel);
+    var cur=appUnit();var unitSel=unitLabel.querySelector('select');if(unitSel&&cur>=1&&cur<=15)unitSel.value=String(cur);
     row.appendChild(sel('oq-sg-set', 2, 'Set'));
     var acts = document.createElement('div');
     acts.style.cssText = 'display:flex;gap:10px;justify-content:flex-end';
