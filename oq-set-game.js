@@ -213,3 +213,21 @@
   document.addEventListener('click', function(e){ if (e.target && e.target.closest && e.target.closest('[data-action="games"],#nav-games')) setTimeout(addCard, 80); }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+/* --- visit counting: GoatCounter (cookieless) + student number from the sign-in form --- */
+(function(){
+  var s=document.createElement('script');
+  s.async=true; s.src='//gc.zgo.at/count.js'; s.setAttribute('data-goatcounter','https://oqab1.goatcounter.com/count');
+  document.head.appendChild(s);
+  var sent='';
+  function track(n){
+    if(sent===n) return; sent=n;
+    try{ if(window.goatcounter&&window.goatcounter.count){ window.goatcounter.count({path:'/s/'+n, title:'Student '+n, event:true}); } }catch(e){}
+  }
+  document.addEventListener('click',function(e){
+    var f=document.getElementById('student-form');
+    if(!f||!e.target||!f.contains(e.target)) return;
+    var i=document.getElementById('sid-input'); if(!i) return;
+    var v=(i.value||'').trim().toUpperCase().replace(/\s+/g,'');
+    if(/^S\d{3,8}$/.test(v)) track(v);
+  },true);
+})();
