@@ -2226,6 +2226,522 @@ html[data-theme=dark] #t-body tr.has-progress td{background:rgba(63,178,143,.16)
   nav.appendChild(a);
 }catch(e){}})();
 </script>
+<script id="oq-certificates-js">
+/* ---- Certificates of achievement (added 11 Dec 2026) ---- */
+(function(){
+'use strict';
+if(!document.getElementById('view-student-dash'))return;
+
+var REQUIRED=80, CW=2339, CH=1654;                 /* A4 landscape at 200 dpi */
+var GOLD='#b8912f', GOLD_DK='#8a6a1f', INK='#16324a', SOFT='#5b5343', CREAM='#fdf7e9';
+
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m];});}
+function fullName(){var n=((currentUser&&currentUser.firstName)||'')+' '+((currentUser&&currentUser.lastName)||'');n=n.replace(/\s+/g,' ').trim();return n||'Student';}
+function dateLabel(ts){try{return new Date(ts||Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}catch(e){return '';}}
+
+/* ---------- records ---------- */
+function store(){
+  if(!currentUser)return {};
+  var s=currentUser.certificates;
+  if(!s||typeof s!=='object'||Object.prototype.toString.call(s)!=='[object Object]'){s={};currentUser.certificates=s;}
+  return s;
+}
+function rec(unit){var s=store(),k=String(unit);if(!s[k]||typeof s[k]!=='object')s[k]={};return s[k];}
+function wordsTotal(unit){return (vocabData[unit]||[]).length;}
+function studiedWords(){
+  if(!currentUser)return {};
+  var s=currentUser.studiedWords;
+  if(!s||typeof s!=='object'||Object.prototype.toString.call(s)!=='[object Object]'){s={};currentUser.studiedWords=s;}
+  return s;
+}
+/* A word counts as studied only when the student marked it reviewed in Study. */
+function wordsSeen(unit){var list=vocabData[unit]||[],n=0,m=studiedWords();for(var i=0;i<list.length;i++){if(m[list[i].word])n++;}return n;}
+function pctOf(r){
+  if(!r)return null;
+  if(Number(r.total)>0&&typeof r.correct==='number'&&isFinite(r.correct))return Math.round(r.correct/Number(r.total)*100);
+  var m=String(r.score||'').match(/(\d+)\s*\/\s*(\d+)/);
+  if(m&&Number(m[2])>0)return Math.round(Number(m[1])/Number(m[2])*100);
+  return null;
+}
+function bestFromHistory(unit){
+  var best=null,h=(currentUser&&currentUser.history)||[];
+  for(var i=0;i<h.length;i++){
+    var r=h[i];
+    if(!r||r.live)continue;
+    if(Number(r.unit)!==Number(unit))continue;
+    if(r.kind!=='quiz'&&r.kind!=='hardquiz')continue;
+    var p=pctOf(r);
+    if(p==null)continue;
+    if(!best||p>best.pct)best={pct:p,time:r.time||0,label:r.label||''};
+  }
+  return best;
+}
+/* Keeps the best score per unit forever: a worse later attempt never lowers it. */
+function sync(){
+  if(!currentUser)return [];
+  var newly=[];
+  for(var i=0;i<availableUnits.length;i++){
+    var u=availableUnits[i],b=bestFromHistory(u),r=rec(u);
+    if(b&&(r.best==null||b.pct>Number(r.best))){r.best=b.pct;r.bestAt=b.time||Date.now();}
+    if(r.best!=null&&Number(r.best)>=REQUIRED&&wordsSeen(u)>=wordsTotal(u)&&!r.earnedAt){r.earnedAt=Date.now();r.name=fullName();newly.push(u);}
+  }
+  return newly;
+}
+function info(unit){
+  sync();
+  var r=rec(unit),t=wordsTotal(unit),s=wordsSeen(unit),best=(r.best==null?null:Number(r.best));
+  var studied=t>0&&s>=t,took=best!=null,reached=best!=null&&best>=REQUIRED;
+  return {unit:Number(unit),total:t,seen:s,best:best,studied:studied,took:took,reached:reached,earned:studied&&took&&reached,earnedAt:r.earnedAt||null};
+}
+function missingList(i){
+  var out=[];
+  if(!i.studied){var left=i.total-i.seen;out.push('study '+left+' more word'+(left===1?'':'s')+' in Unit '+i.unit);}
+  if(!i.took)out.push('take the Unit '+i.unit+' quiz');
+  else if(!i.reached)out.push('reach '+REQUIRED+'% on a Unit '+i.unit+' quiz (your best is '+i.best+'%)');
+  return out;
+}
+function joinList(a){if(a.length<=1)return a.join('');return a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+
+/* ---------- styles ---------- */
+(function(){
+  var st=document.createElement('style');
+  st.textContent=[
+    '#view-certificates .cert-step-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}',
+    '.cert-step{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}',
+    'html[data-theme=dark] .cert-step{background:#172736}',
+    '.cert-step .n{flex:0 0 34px;height:34px;border-radius:50%;background:#f5e6bb;color:#6b5316;font-weight:800;display:grid;place-items:center}',
+    '.cert-step.done .n{background:#d9f2e2;color:#14532d}',
+    '.cert-step strong{display:block;margin-top:5px}',
+    '.cert-step p{margin:.2rem 0 .4rem;color:var(--muted);font-size:.95rem}',
+    '.cert-state{display:inline-block;font-size:.9rem;font-weight:700;border-radius:999px;padding:3px 10px;background:#eef2f7;color:#33475c}',
+    'html[data-theme=dark] .cert-state{background:#22364a;color:#dbe7f2}',
+    '.cert-step.done .cert-state{background:#dcfce7;color:#14532d}',
+    '.cert-step.now .cert-state{background:#fff3cd;color:#7a5a00}',
+    '.cert-canvas-wrap{border:1px solid var(--line);border-radius:14px;padding:8px;background:#fff;overflow:hidden}',
+    '#cert-canvas{display:block;width:100%;height:auto}',
+    '.cert-banner{border:1px solid #d8b45a;background:#fffaeb;border-radius:14px;padding:14px 16px;margin:0 0 16px;color:#3b2f10}',
+    '.cert-banner p{margin:.35rem 0 .6rem}',
+    'html[data-theme=dark] .cert-banner{background:#2a2415;color:#f3e6c4;border-color:#8a6a1f}',
+    '.cert-strip{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:14px 0}',
+    '.cert-strip p{margin:.2rem 0 0;color:var(--muted)}',
+    '.activity.gold{background:linear-gradient(180deg,#fffaef,#fdf1d2);border-color:#e2c98a}',
+    'html[data-theme=dark] .activity.gold{background:#2a2415;border-color:#8a6a1f}',
+    '.cert-locked{border:1px dashed #c9b98d;border-radius:14px;padding:18px;background:#fffdf5;color:#4a3f22}',
+    'html[data-theme=dark] .cert-locked{background:#221d10;color:#e8dcc0;border-color:#8a6a1f}',
+    '.cert-locked h3{margin-top:0}',
+    '.cert-locked ul{margin:.4rem 0 .8rem}',
+    '.cert-tile-tag{display:inline-block;margin-top:6px;font-size:.72rem;font-weight:800;border-radius:999px;padding:2px 9px;background:#f1f0ea;color:#7a7052}',
+    '.cert-tile-tag.ready{background:#d9f2e2;color:#14532d}',
+    'html[data-theme=dark] .cert-tile-tag{background:#3a3423;color:#e6d8ae}'
+  ].join('\n');
+  document.head.appendChild(st);
+})();
+
+/* ---------- the certificate view ---------- */
+function unitOptions(sel){
+  return availableUnits.map(function(u){return '<option value="'+u+'"'+(Number(sel)===u?' selected':'')+'>Unit '+u+'</option>';}).join('');
+}
+function buildView(){
+  if(document.getElementById('view-certificates'))return;
+  var main=document.querySelector('main');
+  if(!main)return;
+  var sec=el('section','view narrow-wide');
+  sec.id='view-certificates';sec.hidden=true;
+  sec.innerHTML=[
+    '<div class="row heading"><div><p class="eyebrow">Certificates</p><h1>Unit certificates</h1>',
+    '<p>Study a unit, take its quiz and reach '+REQUIRED+'%, and Mr Ahmed Oqab will give you a certificate for it.</p></div>',
+    '<div><label for="cert-unit">Unit</label><select id="cert-unit">'+unitOptions(currentUnit)+'</select></div></div>',
+    '<div class="panel"><h2>How to earn your certificate</h2><ol class="cert-step-list">',
+    '<li class="cert-step" id="cert-step1"><span class="n">1</span><div><strong>Study all the words in the unit.</strong><p>Open Study, review every word, then finish the session.</p><span class="cert-state" id="cert-s1">0 words studied</span></div></li>',
+    '<li class="cert-step" id="cert-step2"><span class="n">2</span><div><strong>Take the unit quiz.</strong><p>Choose Quiz A, B or C, or an Assessment set, for this unit.</p><span class="cert-state" id="cert-s2">No quiz result yet</span></div></li>',
+    '<li class="cert-step" id="cert-step3"><span class="n">3</span><div><strong>Reach '+REQUIRED+'% or more.</strong><p>Your best score for the unit counts. A lower later attempt never takes it away.</p><span class="cert-state" id="cert-s3">Best score so far: none yet</span></div></li>',
+    '<li class="cert-step" id="cert-step4"><span class="n">4</span><div><strong>Download your certificate.</strong><p>Save a picture for WhatsApp, or a PDF to print.</p><span class="cert-state" id="cert-s4">Locked until steps 1, 2 and 3 are done</span></div></li>',
+    '</ol><p class="notice" id="cert-locked-note" hidden></p></div>',
+    '<h2 id="cert-preview-title">Your certificate</h2>',
+    '<div class="panel"><div id="cert-locked" class="cert-locked" hidden></div>',
+    '<div id="cert-show" hidden><div class="cert-canvas-wrap"><canvas id="cert-canvas" width="'+CW+'" height="'+CH+'" aria-label="Your unit certificate"></canvas></div>',
+    '<div class="row controls" style="margin-top:12px"><button class="primary" data-action="cert-png">Download picture (PNG)</button>',
+    '<button data-action="cert-pdf">Download PDF (for printing)</button></div>',
+    '<p class="small muted">The picture is ready to send on WhatsApp. The PDF is A4 landscape and ready to print.</p></div></div>',
+    '<h2>All units</h2><div class="table-wrap"><table><thead><tr><th>Unit</th><th>Words studied</th><th>Best quiz score</th><th>Certificate</th><th></th></tr></thead><tbody id="cert-rows"></tbody></table></div>'
+  ].join('');
+  var foot=main.querySelector('.footer-credit');
+  if(foot)main.insertBefore(sec,foot);else main.appendChild(sec);
+  var sel=$('cert-unit');
+  if(sel)sel.addEventListener('change',function(){render();});
+}
+function selectedUnit(){var sel=$('cert-unit');var u=Number(sel&&sel.value);return vocabData[u]?u:currentUnit;}
+
+function render(){
+  if(!currentUser)return;
+  buildView();
+  var unit=selectedUnit(),i=info(unit);
+  var s1=$('cert-s1'),s2=$('cert-s2'),s3=$('cert-s3'),s4=$('cert-s4');
+  s1.textContent=i.studied?('Done: all '+i.total+' words studied'):(i.seen+' of '+i.total+' words studied');
+  s2.textContent=i.took?('Done: best quiz result '+i.best+'%'):('No quiz result yet for Unit '+unit);
+  s3.textContent=i.best==null?'Best score so far: none yet':(i.reached?'Done: '+i.best+'% is above '+REQUIRED+'%':'Best score so far: '+i.best+'% (need '+REQUIRED+'%)');
+  s4.textContent=i.earned?'Ready: download below':'Locked until steps 1, 2 and 3 are done';
+  setStep('cert-step1',i.studied,!i.studied);
+  setStep('cert-step2',i.took,i.studied&&!i.took);
+  setStep('cert-step3',i.reached,i.studied&&i.took&&!i.reached);
+  setStep('cert-step4',i.earned,false);
+
+  var note=$('cert-locked-note');
+  if(i.earned){note.hidden=true;}
+  else{note.hidden=false;note.textContent='Unit '+unit+' certificate is locked. To unlock it, '+joinList(missingList(i))+'.';}
+
+  var locked=$('cert-locked'),show=$('cert-show');
+  if(i.earned){
+    locked.hidden=true;show.hidden=false;
+    $('cert-preview-title').textContent='Unit '+unit+' certificate: '+fullName();
+    drawCert($('cert-canvas'),unit);
+  }else{
+    show.hidden=true;locked.hidden=false;
+    $('cert-preview-title').textContent='Unit '+unit+' certificate';
+    var left=missingList(i);
+    locked.innerHTML='<h3>Unit '+unit+' certificate is locked</h3><p>You still need to:</p><ul>'+left.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul>'+
+      '<div class="row controls"><button data-action="study">Go to Study</button><button data-action="quiz-menu">Choose a quiz</button></div>';
+  }
+  renderRows();
+}
+function setStep(id,done,now){
+  var e=$(id);if(!e)return;
+  e.classList.toggle('done',!!done);e.classList.toggle('now',!!now);
+}
+function renderRows(){
+  var body=$('cert-rows');if(!body)return;
+  var rows='';
+  for(var k=0;k<availableUnits.length;k++){
+    var u=availableUnits[k],i=info(u);
+    rows+='<tr><td>Unit '+u+'</td><td>'+i.seen+' / '+i.total+'</td><td>'+(i.best==null?'—':i.best+'%')+'</td>'+
+      '<td>'+(i.earned?'<strong>Ready</strong>':'Locked')+'</td>'+
+      '<td><button data-action="cert-open" data-unit="'+u+'">'+(i.earned?'View':'Check')+'</button></td></tr>';
+  }
+  body.innerHTML=rows;
+}
+
+/* ---------- dashboard + results entry points ---------- */
+var earnedMap={};
+function computeEarned(){
+  earnedMap={};
+  for(var k=0;k<availableUnits.length;k++){var u=availableUnits[k];earnedMap[u]=info(u).earned;}
+}
+function decorateTiles(){
+  var tiles=document.querySelectorAll('#studio-units .unit-tile[data-studio-unit]');
+  for(var i=0;i<tiles.length;i++){
+    var t=tiles[i],u=Number(t.dataset.studioUnit);
+    var tag=t.querySelector('.cert-tile-tag');
+    if(!tag){tag=document.createElement('span');tag.className='cert-tile-tag';tag.setAttribute('data-action','certificates');t.appendChild(tag);}
+    var txt=earnedMap[u]?'Certificate ready':'Certificate locked';
+    if(tag.textContent!==txt)tag.textContent=txt;
+    if(tag.className.indexOf(earnedMap[u]?'ready':'locked')<0)tag.className='cert-tile-tag '+(earnedMap[u]?'ready':'locked');
+  }
+}
+function addDashUI(){
+  var dash=document.getElementById('view-student-dash');
+  if(!dash)return;
+  if(!document.getElementById('dash-cert-strip')){
+    var d=el('div','panel cert-strip');d.id='dash-cert-strip';
+    d.innerHTML='<div><strong id="dash-cert-title">Unit '+currentUnit+' certificate</strong><p id="dash-cert-text"></p></div><button data-action="certificates">Certificates</button>';
+    var anchor=dash.querySelector('.course-panel')||dash.querySelector('.learning-guide')||dash.querySelector('.activity-cards');
+    if(anchor)anchor.insertAdjacentElement('beforebegin',d);else dash.appendChild(d);
+  }
+  var cards=dash.querySelector('.activity-cards');
+  if(cards&&!document.getElementById('dash-cert-card')){
+    var c=el('article','panel activity gold');c.id='dash-cert-card';
+    c.innerHTML='<span class="activity-icon"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9.4" r="5.6"/><path d="M8.6 14.2L7.2 21l4.8-2.6L16.8 21l-1.4-6.8"/></svg></span>'+
+      '<h2>Certificates</h2><p>Earn a certificate from Mr Ahmed Oqab for every unit you finish.</p><button data-action="certificates">Open certificates</button>';
+    cards.appendChild(c);
+  }
+}
+function refreshDash(){
+  if(!currentUser)return;
+  try{addDashUI();}catch(e){}
+  computeEarned();
+  decorateTiles();
+  var i=info(currentUnit),t=$('dash-cert-title'),x=$('dash-cert-text');
+  if(!t||!x)return;
+  t.textContent='Unit '+currentUnit+' certificate';
+  if(i.earned)x.textContent='Ready. Your best quiz score is '+i.best+'%. Open Certificates to download it.';
+  else{var m=missingList(i);x.textContent='Locked. To unlock it, '+joinList(m)+'.';}
+}
+function addResultsBanner(){
+  var panel=document.querySelector('#view-results .panel.results');
+  if(!panel||document.getElementById('cert-ready-banner'))return;
+  var b=el('div','cert-banner');b.id='cert-ready-banner';b.hidden=true;
+  var msg=panel.querySelector('#results-message');
+  if(msg)msg.insertAdjacentElement('afterend',b);else panel.insertBefore(b,panel.firstChild);
+}
+function showResultBanner(){
+  addResultsBanner();
+  var b=$('cert-ready-banner');if(!b)return;
+  if(!currentUser||!lastResult){b.hidden=true;return;}
+  var unit=Number(lastResult.unit),i=info(unit);
+  if(!i.earned){b.hidden=true;return;}
+  b.innerHTML='<strong>Your Unit '+unit+' certificate is ready.</strong><p>You earned it with '+i.best+'%. Download it as a picture for WhatsApp, or as a PDF to print.</p><button class="primary" data-action="certificates">Open my certificate</button>';
+  b.hidden=false;
+}
+
+/* ---------- drawing ---------- */
+function fitText(c,text,max,size,font,weight){
+  var s=size;
+  do{c.font=(weight||'bold')+' '+s+'px '+font;}while(c.measureText(text).width>max&&(s-=4)>24);
+  return s;
+}
+function spacedText(c,text,cx,y,track,font,color){
+  c.font=font;c.fillStyle=color;c.textAlign='left';c.textBaseline='alphabetic';
+  var i,w=0;
+  for(i=0;i<text.length;i++)w+=c.measureText(text[i]).width+track;
+  w-=track;
+  var x=cx-w/2;
+  for(i=0;i<text.length;i++){c.fillText(text[i],x,y);x+=c.measureText(text[i]).width+track;}
+}
+function diamond(c,x,y,r){
+  c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath();c.fillStyle=GOLD;c.fill();
+}
+function rule(c,x1,x2,y,width,color){
+  c.strokeStyle=color||GOLD;c.lineWidth=width||2;c.beginPath();c.moveTo(x1,y);c.lineTo(x2,y);c.stroke();
+}
+function starShape(c,cx,cy,outer,inner,points,color){
+  c.beginPath();
+  for(var i=0;i<points*2;i++){
+    var r=i%2?inner:outer,a=-Math.PI/2+i*Math.PI/points;
+    if(i===0)c.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);else c.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);
+  }
+  c.closePath();c.fillStyle=color;c.fill();
+}
+function curved(c,text,cx,cy,r,centerAngle,font,color){
+  c.font=font;c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';
+  var chars=text.split(''),total=0,i;
+  for(i=0;i<chars.length;i++)total+=c.measureText(chars[i]).width;
+  var arc=total/r,a=centerAngle-arc/2;
+  for(i=0;i<chars.length;i++){
+    var w=c.measureText(chars[i]).width,ang=a+w/(2*r);
+    c.save();
+    c.translate(cx+Math.cos(ang)*r,cy+Math.sin(ang)*r);
+    c.rotate(ang+Math.PI/2);
+    c.fillText(chars[i],0,0);
+    c.restore();
+    a+=w/r;
+  }
+}
+function drawSeal(c,cx,cy,r){
+  var i,n=34;
+  c.fillStyle='#c9a13c';
+  for(i=0;i<n;i++){
+    var a=i/n*Math.PI*2;
+    c.beginPath();c.arc(cx+Math.cos(a)*r*0.93,cy+Math.sin(a)*r*0.93,r*0.115,0,Math.PI*2);c.fill();
+  }
+  var g=c.createRadialGradient(cx-r*0.35,cy-r*0.4,r*0.15,cx,cy,r);
+  g.addColorStop(0,'#eed48a');g.addColorStop(0.55,'#cda844');g.addColorStop(1,'#9c7723');
+  c.beginPath();c.arc(cx,cy,r*0.9,0,Math.PI*2);c.fillStyle=g;c.fill();
+  c.lineWidth=r*0.035;c.strokeStyle='#7d5f1c';c.beginPath();c.arc(cx,cy,r*0.9,0,Math.PI*2);c.stroke();
+  c.beginPath();c.arc(cx,cy,r*0.7,0,Math.PI*2);c.fillStyle=CREAM;c.fill();
+  c.lineWidth=r*0.018;c.strokeStyle='#8a6a1f';c.stroke();
+  curved(c,'MR AHMED OQAB',cx,cy,r*0.79,-Math.PI/2,'700 '+Math.round(r*0.148)+'px Georgia, serif','#4a3710');
+  starShape(c,cx,cy-r*0.17,r*0.26,r*0.11,5,'#b8912f');
+  spacedText(c,'ENGLISH',cx,cy+r*0.34,Math.round(r*0.02),'700 '+Math.round(r*0.145)+'px Georgia, serif','#4a3710');
+}
+function drawCert(canvas,unit){
+  if(!canvas||!canvas.getContext)return;
+  var d=info(unit);
+  var name=(rec(unit).name&&String(rec(unit).name).trim())||fullName();
+  var pct=d.best==null?0:d.best;
+  var when=dateLabel(d.earnedAt||Date.now());
+  canvas.width=CW;canvas.height=CH;
+  var c=canvas.getContext('2d');
+
+  c.fillStyle=CREAM;c.fillRect(0,0,CW,CH);
+  var g=c.createRadialGradient(CW*0.5,CH*0.42,CH*0.12,CW*0.5,CH*0.5,CW*0.62);
+  g.addColorStop(0,'rgba(255,255,255,0.8)');g.addColorStop(1,'rgba(226,203,155,0.45)');
+  c.fillStyle=g;c.fillRect(0,0,CW,CH);
+
+  c.strokeStyle=GOLD;c.lineWidth=10;c.strokeRect(70,70,CW-140,CH-140);
+  c.strokeStyle=GOLD_DK;c.lineWidth=2.5;c.strokeRect(96,96,CW-192,CH-192);
+  diamond(c,96,96,16);diamond(c,CW-96,96,16);diamond(c,96,CH-96,16);diamond(c,CW-96,CH-96,16);
+
+  spacedText(c,'MR AHMED OQAB - ENGLISH',CW/2,262,7,'600 40px Georgia, serif',GOLD_DK);
+  rule(c,CW/2-300,CW/2+300,308,2,GOLD);
+  diamond(c,CW/2,308,9);
+
+  c.textAlign='center';c.fillStyle=INK;
+  var t1=fitText(c,'Certificate of Achievement',1860,112,'Georgia, serif','bold');
+  c.font='bold '+t1+'px Georgia, serif';c.fillText('Certificate of Achievement',CW/2,522);
+
+  c.fillStyle=SOFT;c.font='38px Georgia, serif';
+  c.fillText('This certificate is awarded to',CW/2,622);
+
+  var ns=fitText(c,name,1760,134,'Georgia, serif','bold');
+  c.font='italic bold '+ns+'px Georgia, serif';c.fillStyle='#0f2d45';
+  c.fillText(name,CW/2,772);
+  rule(c,CW/2-470,CW/2+470,820,2.5,GOLD);
+
+  c.fillStyle=INK;c.font='46px Georgia, serif';
+  c.fillText('for completing Unit '+unit+' vocabulary with a score of '+pct+'%',CW/2,930);
+  c.fillStyle=SOFT;c.font='italic 38px Georgia, serif';
+  c.fillText('Thank you for your effort and hard work this term.',CW/2,1008);
+
+  /* signature */
+  rule(c,300,900,1206,2,GOLD_DK);
+  c.fillStyle=INK;c.font='italic 46px Georgia, serif';
+  c.fillText('Mr Ahmed Oqab',600,1264);
+  spacedText(c,'ENGLISH TEACHER',600,1312,4,'600 28px Georgia, serif',SOFT);
+
+  /* date */
+  rule(c,1010,1460,1206,2,GOLD_DK);
+  c.fillStyle=INK;c.font='42px Georgia, serif';
+  c.fillText(when,1235,1262);
+  spacedText(c,'DATE',1235,1310,4,'600 26px Georgia, serif',SOFT);
+
+  drawSeal(c,1935,1206,152);
+}
+function buildCanvas(unit){
+  var canvas=document.createElement('canvas');
+  drawCert(canvas,unit);
+  return canvas;
+}
+
+/* ---------- downloads ---------- */
+function safeName(){
+  return fullName().replace(/[^\w\u0600-\u06FF]+/g,'-').replace(/^-+|-+$/g,'')||'Student';
+}
+function fileName(ext,unit){return 'Unit-'+unit+'-Certificate-'+safeName()+'.'+ext;}
+function saveBlob(blob,name){
+  var url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;a.rel='noopener';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},6000);
+}
+function strBytes(s){var a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&255;return a;}
+function jpegToPdf(dataUrl,pxW,pxH){
+  var bin=atob(dataUrl.split(',')[1]),img=new Uint8Array(bin.length),i;
+  for(i=0;i<bin.length;i++)img[i]=bin.charCodeAt(i);
+  var PW=841.89,PH=595.28;
+  var content='q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q\n';
+  var chunks=[],offsets={},pos=0;
+  function push(u8){chunks.push(u8);pos+=u8.length;}
+  function pushS(s){push(strBytes(s));}
+  function obj(num,body,stream){
+    offsets[num]=pos;
+    pushS(num+' 0 obj\n'+body+'\n');
+    if(stream){pushS('stream\n');push(stream);pushS('\nendstream\n');}
+    pushS('endobj\n');
+  }
+  pushS('%PDF-1.4\n%\u00E2\u00E3\u00CF\u00D3\n');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>',null);
+  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',null);
+  obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>',null);
+  obj(4,'<< /Length '+content.length+' >>',strBytes(content));
+  obj(5,'<< /Type /XObject /Subtype /Image /Width '+pxW+' /Height '+pxH+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>',img);
+  var xref=pos;
+  var x='xref\n0 6\n0000000000 65535 f \n';
+  for(i=1;i<=5;i++)x+=('0000000000'+offsets[i]).slice(-10)+' 00000 n \n';
+  x+='trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+  pushS(x);
+  return new Blob(chunks,{type:'application/pdf'});
+}
+function guard(unit){
+  var d=info(unit);
+  if(d.earned)return true;
+  alertCustom('Unit '+unit+' certificate is still locked. To unlock it, '+joinList(missingList(d))+'.');
+  return false;
+}
+function downloadPNG(){
+  var unit=selectedUnit();
+  if(!guard(unit))return;
+  var canvas=buildCanvas(unit);
+  if(!canvas.toBlob){alertCustom('This browser cannot save the picture. Try the PDF instead.');return;}
+  canvas.toBlob(function(blob){
+    if(!blob){alertCustom('The picture could not be made. Please try again.');return;}
+    saveBlob(blob,fileName('png',unit));
+    alertCustom('Your certificate picture is downloading: '+fileName('png',unit));
+  },'image/png');
+}
+function downloadPDF(){
+  var unit=selectedUnit();
+  if(!guard(unit))return;
+  try{
+    var canvas=buildCanvas(unit);
+    var blob=jpegToPdf(canvas.toDataURL('image/jpeg',0.94),canvas.width,canvas.height);
+    saveBlob(blob,fileName('pdf',unit));
+    alertCustom('Your certificate PDF is downloading: '+fileName('pdf',unit));
+  }catch(e){alertCustom('The PDF could not be made. Please try the picture instead.');}
+}
+
+/* ---------- wire up ---------- */
+var origUserProfile=userProfile;
+userProfile=function(saved,first,last,key){
+  var u=origUserProfile(saved,first,last,key);
+  var s=(saved&&typeof saved==='object')?saved:{};
+  u.certificates=(s.certificates&&typeof s.certificates==='object'&&Object.prototype.toString.call(s.certificates)==='[object Object]')?s.certificates:{};
+  u.studiedWords=(s.studiedWords&&typeof s.studiedWords==='object'&&Object.prototype.toString.call(s.studiedWords)==='[object Object]')?s.studiedWords:{};
+  return u;
+};
+/* Record every word the student marks reviewed in Study. */
+var origMarkReviewed=markStudyReviewed;
+markStudyReviewed=function(word){
+  origMarkReviewed.apply(this,arguments);
+  try{
+    if(!currentUser||!word)return;
+    if(!studyRun||studyRun.completed)return;
+    if(studyRun.reviewed.indexOf(word)<0)return;
+    var m=studiedWords();
+    if(m[word]==null){m[word]=Date.now();saveUser();}
+  }catch(e){}
+};
+buildView();
+
+actions.certificates=function(){
+  var sel=$('cert-unit');
+  if(sel)sel.value=String(currentUnit);
+  navigate('certificates');
+};
+actions['cert-open']=function(b){
+  var sel=$('cert-unit');
+  if(sel&&b&&b.dataset.unit)sel.value=String(b.dataset.unit);
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+actions['cert-png']=downloadPNG;
+actions['cert-pdf']=downloadPDF;
+
+var origNavigate=navigate;
+navigate=function(view,push){
+  origNavigate(view,push);
+  if(view==='certificates'){try{render();}catch(e){}}
+};
+var origShowResults=showResults;
+showResults=function(){
+  origShowResults.apply(this,arguments);
+  try{var newly=sync();if(newly.length)saveUser();showResultBanner();}catch(e){}
+};
+var origDashStats=updateDashStats;
+updateDashStats=function(){
+  var out=origDashStats.apply(this,arguments);
+  try{
+    var newly=sync();
+    if(newly.length){saveUser();alertCustom('Your Unit '+newly[0]+' certificate is ready. Open Certificates to download it.');}
+    refreshDash();
+  }catch(e){}
+  return out;
+};
+try{if(currentUser)refreshDash();}catch(e){}
+/* the dashboard unit tiles are re-drawn by the app, so keep the certificate tag on them */
+try{
+  var tilesHost=document.getElementById('studio-units')||document.getElementById('view-student-dash');
+  if(tilesHost&&window.MutationObserver){
+    var pending=0;
+    new MutationObserver(function(){
+      if(pending)return;
+      pending=setTimeout(function(){pending=0;if(currentUser){try{decorateTiles();}catch(e){}}},120);
+    }).observe(tilesHost,{childList:true,subtree:true});
+  }
+}catch(e){}
+})();
+
+</script>
 </body>
 </html>
+
 
