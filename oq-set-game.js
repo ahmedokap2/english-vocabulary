@@ -221,7 +221,12 @@
   var sent='';
   function track(n){
     if(sent===n) return; sent=n;
-    try{ if(window.goatcounter&&window.goatcounter.count){ window.goatcounter.count({path:'/s/'+n, title:'Student '+n}); } }catch(e){}
+    send({path:'/s/'+n, title:'Student '+n});
+  }
+  function send(o,tries){
+    tries=tries||0;
+    try{ if(window.goatcounter&&window.goatcounter.count){ window.goatcounter.count(o); return; } }catch(e){}
+    if(tries<20) setTimeout(function(){ send(o,tries+1); },250);
   }
   document.addEventListener('click',function(e){
     var f=document.getElementById('student-form');
