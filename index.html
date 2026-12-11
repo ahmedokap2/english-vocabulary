@@ -221,6 +221,7 @@ main{max-width:1240px;padding:25px 24px 70px}.panel{background:#fffdf7e6;border-
 .entry-choice,.entry-form{display:flex;flex-direction:column;gap:12px;margin-top:14px}
 .entry-btn{font-size:1.25rem;padding:18px 14px;display:inline-flex;align-items:center;justify-content:center;gap:10px}.entry-btn svg{width:20px;height:20px;flex:none}#theme-toggle{display:inline-flex;align-items:center;gap:6px}#theme-toggle svg{width:15px;height:15px;flex:none}
 .entry-form input{font-size:1.3rem;padding:12px;text-transform:none}
+.pin-cell{white-space:nowrap}.pin-btn{margin-left:6px;font-size:.8rem;padding:3px 8px;border-radius:8px;border:1px solid var(--line,#d8d2c4);background:#fff;cursor:pointer}
 #sid-input{text-transform:uppercase;letter-spacing:.05em}
 #hello-text{font-size:2rem;text-align:center;margin:10px 0}
 #teacher-overlay{position:fixed;inset:0;z-index:9999;background:var(--oq-paper,#f6f2ea);color:var(--oq-ink,#142033);overflow:auto;padding:16px;display:none;font-family:inherit}
@@ -253,16 +254,16 @@ main{max-width:1240px;padding:25px 24px 70px}.panel{background:#fffdf7e6;border-
   </header>
   <aside id="creator-contact" class="creator-banner" aria-label="Creator and WhatsApp contacts"><div class="creator-details"><strong>Created by Mr. Ahmed Oqab</strong></div><div class="contact-links"><a href="https://wa.me/966599840950" target="_blank" rel="noopener noreferrer" aria-label="Chat with Mr. Ahmed Oqab on WhatsApp in Saudi Arabia, +966 59 984 0950"><span class="country-flag" aria-hidden="true">SA</span><span class="contact-copy"><small>Saudi Arabia</small><b dir="ltr">+966 59 984 0950</b></span><span class="whatsapp-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M16 3a13 13 0 0 0-11.1 19.8L3 29l6.4-1.7A13 13 0 1 0 16 3Zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.8 1 1-3.7-.2-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2s-.8 1-.9 1.2c-.2.2-.3.2-.7.1-1.8-.9-3-1.6-4.2-3.6-.3-.5.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.4-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.6c.2.2 2.4 3.7 5.8 5.2 2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4Z"/></svg></span><span class="chat-label">Chat</span></a><a href="https://wa.me/201154348709" target="_blank" rel="noopener noreferrer" aria-label="Chat with Mr. Ahmed Oqab on WhatsApp in Egypt, +20 11 5434 8709"><span class="country-flag" aria-hidden="true">EG</span><span class="contact-copy"><small>Egypt</small><b dir="ltr">+20 11 5434 8709</b></span><span class="whatsapp-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M16 3a13 13 0 0 0-11.1 19.8L3 29l6.4-1.7A13 13 0 1 0 16 3Zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.8 1 1-3.7-.2-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2s-.8 1-.9 1.2c-.2.2-.3.2-.7.1-1.8-.9-3-1.6-4.2-3.6-.3-.5.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.4-1.2 1.2-1.2 2.9s1.2 3.3 1.4 3.6c.2.2 2.4 3.7 5.8 5.2 2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4Z"/></svg></span><span class="chat-label">Chat</span></a></div></aside>
   
-  <div id="save-strip" role="status" aria-live="polite"><span id="save-state">Sign in with your S number and your progress is saved to it.</span> <button data-action="reload-latest" id="reload-latest" hidden>Load latest saved progress</button><button data-action="start-fresh" id="start-fresh" hidden>Start a new learner</button><button data-action="export-backup" id="save-backup" hidden>Download backup</button></div><div id="teacher-overlay" aria-label="Teacher dashboard"><div class="oq-t-head"><img class="oq-avatar" src="photo-96.webp" width="52" height="52" alt="Mr. Ahmed Oqab" decoding="async"><h1>Teacher dashboard</h1></div><div class="t-settings"><h2>Settings</h2><p class="small">Signed in as the teacher. You are in the app itself, the same app the students use; this gear in the header is the only difference. Close this panel and the app stays open, and the gear stays in the header to come back here.</p><p class="small"><b>What this panel controls today:</b> the class rosters and every student's live progress (all classes or one class), refresh, and sign out. Editing lessons, questions or student records is not built yet - the gear is in place so it can grow there.</p><p class="small"><b>Two ways in:</b> the teacher code opens the device view - the learners saved on this device, with their XP, words mastered and practice counts. The teacher account password loads the cloud class rosters.</p><p class="small">Version: <b>v1.20 · 11 Dec 2026</b></p></div><p class="small">Created by Mr. Ahmed Oqab · <a href="https://wa.me/966599840950" target="_blank" rel="noopener">WhatsApp SA</a> · <a href="https://wa.me/201154348709" target="_blank" rel="noopener">WhatsApp EG</a></p>
+  <div id="save-strip" role="status" aria-live="polite"><span id="save-state">Sign in with your S number and your progress is saved to it.</span> <button data-action="reload-latest" id="reload-latest" hidden>Load latest saved progress</button><button data-action="start-fresh" id="start-fresh" hidden>Start a new learner</button><button data-action="export-backup" id="save-backup" hidden>Download backup</button></div><div id="teacher-overlay" aria-label="Teacher dashboard"><div class="oq-t-head"><img class="oq-avatar" src="photo-96.webp" width="52" height="52" alt="Mr. Ahmed Oqab" decoding="async"><h1>Teacher dashboard</h1></div><div class="t-settings"><h2>Settings</h2><p class="small">Signed in as the teacher. You are in the app itself, the same app the students use; this gear in the header is the only difference. Close this panel and the app stays open, and the gear stays in the header to come back here.</p><p class="small"><b>What this panel controls today:</b> the class rosters and every student's live progress (all classes or one class), each student's 4-digit PIN, refresh, and sign out. Editing lessons, questions or progress numbers is not built yet - the gear is in place so it can grow there.</p><p class="small"><b>Two ways in:</b> the teacher code opens the device view - the learners saved on this device, with their XP, words mastered and practice counts. The teacher account password loads the cloud class rosters.</p><p class="small">Version: <b>v1.21 · 11 Dec 2026</b></p></div><p class="small">Created by Mr. Ahmed Oqab · <a href="https://wa.me/966599840950" target="_blank" rel="noopener">WhatsApp SA</a> · <a href="https://wa.me/201154348709" target="_blank" rel="noopener">WhatsApp EG</a></p>
 <div class="tbar"><select id="t-class"><option value="">All classes</option><option>7D</option><option>7E</option><option>7H</option></select><button id="t-refresh" type="button">Refresh</button><button id="t-signout" type="button">Sign out</button><button id="t-close" type="button">Close</button><span id="t-status" class="small"></span></div>
 <div class="cards"><div class="card"><b id="t-total">0</b><span id="t-total-lbl">Students</span></div><div class="card"><b id="t-active">0</b><span id="t-active-lbl">Have practiced</span></div><div class="card"><b id="t-xp">0</b><span id="t-xp-lbl">Total XP</span></div></div>
-<div style="overflow:auto;margin-top:10px"><table><thead><tr><th>Class</th><th>S number</th><th>Name</th><th>XP</th><th>Words mastered</th><th>Practice</th><th>Visits</th><th>Last active</th></tr></thead><tbody id="t-body"></tbody></table></div></div><main id="main-container" tabindex="-1">
+<div style="overflow:auto;margin-top:10px"><table><thead><tr><th>Class</th><th>S number</th><th>Name</th><th>XP</th><th>Words mastered</th><th>Practice</th><th>Visits</th><th>PIN</th><th>Last active</th></tr></thead><tbody id="t-body"></tbody></table></div></div><main id="main-container" tabindex="-1">
     <section id="view-login" class="view narrow">
       <div class="panel welcome" id="entry-panel">
   <img class="oq-avatar oq-avatar-entry" src="photo-192.webp" srcset="photo-96.webp 96w, photo-192.webp 192w" sizes="72px" width="72" height="72" alt="Mr. Ahmed Oqab" decoding="async"><p class="eyebrow">300 words · Fifteen units</p><h1>Sign in</h1><p>Learn meanings, practice in context, and build your confidence.</p>
   <div id="entry-choice" class="entry-choice">
     <p>Who is signing in?</p>
-    <p class="small muted" id="sid-explainer">Your S number is your student number from school. It starts with S, like S123456. Your teacher gives it to you. Sign in with it so your progress is saved to your name.</p>
+    <p class="small muted" id="sid-explainer">Your S number is your student number from school. It starts with S, like S123456. Your teacher gives it to you. Sign in with it so your progress is saved to your name. The first time, you choose a 4-digit PIN, and you type it each time after that.</p>
     <button id="choose-student" class="primary full entry-btn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 8.6L12 4.2l9.4 4.4L12 13z"/><path d="M6.4 10.4v4.6c0 1.7 2.5 3 5.6 3s5.6-1.3 5.6-3v-4.6"/><path d="M21.4 8.6v6"/></svg><span>I am a Student</span></button>
     <button id="choose-teacher" class="full entry-btn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/><path d="M17.6 6.2h3.2v6.4"/></svg><span>I am the Teacher</span></button>
     <button id="demo-start" class="full entry-btn" type="button"><span>Try it without an S number</span></button>
@@ -280,6 +281,26 @@ main{max-width:1240px;padding:25px 24px 70px}.panel{background:#fffdf7e6;border-
     <p class="small muted">Type your S number, for example <b dir="ltr">S123456</b>.</p>
     <button id="sid-submit" class="primary full" type="submit">Continue →</button>
     <button id="student-back" class="full" type="button">Back</button>
+  </form>
+  <form id="pin-setup" class="entry-form" hidden autocomplete="off">
+    <h2>Choose your PIN</h2>
+    <p class="small muted">Pick 4 digits. Your PIN keeps your progress private. Your teacher can see it if you forget it.</p>
+    <p id="pin-setup-note" class="small" hidden></p>
+    <label for="pin-new">New 4-digit PIN</label>
+    <input id="pin-new" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Example: 4821" required>
+    <label for="pin-new2">Type the same 4 digits again</label>
+    <input id="pin-new2" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Example: 4821" required>
+    <button id="pin-setup-go" class="primary full" type="submit">Save my PIN →</button>
+    <button id="pin-setup-back" class="full" type="button">Back</button>
+  </form>
+  <form id="pin-entry" class="entry-form" hidden autocomplete="off">
+    <h2 id="pin-entry-head">Enter your PIN</h2>
+    <p id="pin-entry-note" class="small" hidden></p>
+    <label for="pin-input">Your 4-digit PIN</label>
+    <input id="pin-input" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="4 digits" required>
+    <button id="pin-go" class="primary full" type="submit">Continue →</button>
+    <p class="small muted">Forgot your PIN? Ask your teacher. They can see it and change it.</p>
+    <button id="pin-back" class="full" type="button">Back</button>
   </form>
   <div id="student-hello" class="entry-form" hidden>
     <h2 id="hello-text">Signed in as</h2>
@@ -332,7 +353,7 @@ main{max-width:1240px;padding:25px 24px 70px}.panel{background:#fffdf7e6;border-
 <div id="hq-play" hidden><progress id="hq-progress" value="0" max="20" style="width:100%"></progress><p id="hq-count" class="small"></p><p id="hq-instr" class="small muted"></p>
 <h2 id="hq-stem" class="question-stem" style="font-size:1.35rem;line-height:1.5"></h2><div id="hq-options" class="options"></div><div id="hq-feedback" class="notice" hidden></div><button id="hq-next" class="primary" type="button" hidden>Next →</button></div>
 <div id="hq-end" hidden><div id="hq-result"></div><button id="hq-again" class="primary full" type="button">Play another set</button></div>
-</div></section><p class="version-note">Oqab Vocabulary · v1.20 · 11 Dec 2026 · 300 words</p></main><section id="print-report"></section><input type="file" id="backup-input" accept=".json,application/json" hidden><dialog id="restore-dialog"><h2>Restore as a separate learner</h2><p id="restore-preview"></p><p>Existing profiles will remain unchanged.</p><button class="primary" data-action="confirm-restore">Restore separate copy</button><button data-action="close-dialog">Cancel</button></dialog>
+</div></section><p class="version-note">Oqab Vocabulary · v1.21 · 11 Dec 2026 · 300 words</p></main><section id="print-report"></section><input type="file" id="backup-input" accept=".json,application/json" hidden><dialog id="restore-dialog"><h2>Restore as a separate learner</h2><p id="restore-preview"></p><p>Existing profiles will remain unchanged.</p><button class="primary" data-action="confirm-restore">Restore separate copy</button><button data-action="close-dialog">Cancel</button></dialog>
   <dialog id="modal-variant" aria-labelledby="variant-modal-title"><div class="row"><h2 id="variant-modal-title">Choose a quiz</h2><button data-action="close-dialog" aria-label="Close dialog">✕</button></div><div id="assessment-options"><label for="quiz-mode">Mode</label><select id="quiz-mode"><option value="practice">Practice — feedback after each answer</option><option value="assessment">Assessment — feedback after submission</option></select></div><p id="variant-description"></p><div id="variant-buttons" class="stack"></div></dialog>
   <dialog id="modal-ws-section" aria-labelledby="ws-modal-title"><div class="row"><h2 id="ws-modal-title">Choose a word search</h2><button data-action="close-dialog" aria-label="Close dialog">✕</button></div><label for="ws-difficulty">Grid size</label><select id="ws-difficulty"><option value="15">Standard · 15 × 15</option><option value="17">Challenge · 17 × 17</option></select><p>Each new puzzle shuffles the clues. Words can run diagonally or backward.</p><div class="stack"><button data-action="ws-start" data-section="1">Section 1 · Words 1–10</button><button data-action="ws-start" data-section="2">Section 2 · Words 11–20</button></div></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -902,7 +923,7 @@ function skillStats(){return ['meaning','context','relationship'].map(skill=>{co
 renderProgress=function(){originalProgress();$('course-report').innerHTML=courseTable();$('skill-report').innerHTML='<table><caption>Most recent 200 completed activities</caption><thead><tr><th scope="col">Skill</th><th scope="col">Correct / answered</th><th scope="col">Accuracy</th></tr></thead><tbody>'+skillStats().map(r=>`<tr><th scope="row">${r.skill}</th><td>${r.correct}/${r.total}</td><td>${r.total?Math.round(100*r.correct/r.total)+'%':'Not yet assessed'}</td></tr>`).join('')+'</tbody></table>';};
 function renderWriting(){if(!currentUser)return;$('writing-group').value=writingGroup;$('writing-list').innerHTML=vocabData[currentUnit].slice(writingGroup*5,writingGroup*5+5).map(w=>`<article class="panel write-card"><h2>${escapeHTML(w.word)}</h2><p>${escapeHTML(w.def)}</p><label for="sentence-${catalog.indexOf(w)}">Your original sentence</label><textarea id="sentence-${catalog.indexOf(w)}" data-writing="${escapeHTML(w.word)}" maxlength="3000">${escapeHTML(currentUser.writing[w.word]?.text||'')}</textarea><p class="write-rubric">Check: correct meaning · helpful context clue · grammar and word form · capitalization and punctuation.</p></article>`).join('');}
 function printHTML(html){$('print-report').innerHTML=html;document.body.classList.add('printing');window.print();}
-function printProgress(){printHTML(`<h1>Oqab Vocabulary — Teacher Summary</h1><p><strong>${escapeHTML(currentUser.firstName+' '+currentUser.lastName)}</strong> · Profile ${escapeHTML(currentUser.profileId.slice(-8))}</p><p>${escapeHTML(new Date().toLocaleString('en-GB'))} · v1.20 · 11 Dec 2026</p><p>Local self-reported record. Mastery describes recognition practice. Original writing needs separate feedback.</p>${courseTable()}<h2>Skill accuracy — recent completed activities</h2><p>${skillStats().map(r=>r.skill+': '+r.correct+'/'+r.total).join(' · ')}</p><h2>Words needing review</h2><p>${allDue().map(w=>escapeHTML(w.word)+' (U'+w.unit+')').join(', ')||'No words currently due.'}</p><h2>Teacher feedback and next goal</h2><div class="feedback-lines"></div>`);}
+function printProgress(){printHTML(`<h1>Oqab Vocabulary — Teacher Summary</h1><p><strong>${escapeHTML(currentUser.firstName+' '+currentUser.lastName)}</strong> · Profile ${escapeHTML(currentUser.profileId.slice(-8))}</p><p>${escapeHTML(new Date().toLocaleString('en-GB'))} · v1.21 · 11 Dec 2026</p><p>Local self-reported record. Mastery describes recognition practice. Original writing needs separate feedback.</p>${courseTable()}<h2>Skill accuracy — recent completed activities</h2><p>${skillStats().map(r=>r.skill+': '+r.correct+'/'+r.total).join(' · ')}</p><h2>Words needing review</h2><p>${allDue().map(w=>escapeHTML(w.word)+' (U'+w.unit+')').join(', ')||'No words currently due.'}</p><h2>Teacher feedback and next goal</h2><div class="feedback-lines"></div>`);}
 function printWriting(){printHTML(`<h1>Oqab Vocabulary — Original Sentences</h1><p>${escapeHTML(currentUser.firstName+' '+currentUser.lastName)} · Unit ${currentUnit}</p><p>Teacher rubric: meaning / context / grammar / punctuation. One point each, four per sentence.</p>`+vocabData[currentUnit].slice(writingGroup*5,writingGroup*5+5).map(w=>`<div class="sentence"><h2>${escapeHTML(w.word)}</h2><p>${escapeHTML(currentUser.writing[w.word]?.text||'Write your answer below.')}</p><div class="feedback-lines"></div><p>Meaning __/1 · Context __/1 · Grammar __/1 · Punctuation __/1</p><p>Teacher feedback: ______________________________________</p></div>`).join(''));}
 function exportWriting(){downloadFile('Oqab-Vocab-Unit-'+currentUnit+'-Sentences.txt','Oqab Vocabulary — '+currentUser.firstName+' '+currentUser.lastName+'\n\n'+vocabData[currentUnit].slice(writingGroup*5,writingGroup*5+5).map(w=>w.word+'\n'+(currentUser.writing[w.word]?.text||'(No draft yet)')+'\nTeacher feedback: ____________________').join('\n\n'));}
 function exportBackup(){if(!currentUser)return;collectDrafts();downloadFile('Oqab-Vocab-Backup-'+currentUser.profileId.slice(-8)+'.json',JSON.stringify({format:'oqab-vocab-backup',schema:5,exported:new Date().toISOString(),profile:currentUser},null,2),'application/json');}
@@ -969,7 +990,7 @@ document.querySelector('#main-header nav').append(contactButton());
 const welcome=document.querySelector('.welcome');welcome.querySelector('h1').innerHTML='Sign in';welcome.querySelector('.eyebrow').textContent='Oqab Vocabulary Studio · Level B';welcome.querySelector('h1+p').textContent='Choose your class and S number to continue.';
 document.querySelector('#login-submit').textContent='Sign in';
 const art=document.createElement('div');art.className='login-art';art.setAttribute('aria-hidden','true');art.innerHTML='<div class="glass-orb orb-main"></div><div class="glass-orb orb-small"></div><div class="glass-orb orb-mini"></div><div class="art-word"><p class="eyebrow">A little word. A wider world.</p><p class="specimen">flourish</p><p class="pos">verb /ˈflɜːr.ɪʃ/</p><p>To grow, thrive, and develop well.</p><p class="example">With practice, your vocabulary can <strong>flourish</strong>.</p><span class="art-tag">Learn it. Recall it. Use it.</span></div><div class="art-note"><strong>300 possibilities.</strong>15 units. One word at a time.</div>';document.querySelector('#view-login').append(art);
-const footer=document.createElement('footer');footer.className='footer-credit';footer.innerHTML='<span><strong>Oqab Vocabulary</strong> · Level B · 300 words<br>Created by Mr. Ahmed Oqab</span><span>Small steps. Stronger vocabulary.<br>v1.20 · 11 Dec 2026</span>';footer.append(contactButton());document.querySelector('main').append(footer);
+const footer=document.createElement('footer');footer.className='footer-credit';footer.innerHTML='<span><strong>Oqab Vocabulary</strong> · Level B · 300 words<br>Created by Mr. Ahmed Oqab</span><span>Small steps. Stronger vocabulary.<br>v1.21 · 11 Dec 2026</span>';footer.append(contactButton());document.querySelector('main').append(footer);
 const dash=document.querySelector('#view-student-dash');dash.querySelector('.dashboard-lead').classList.add('dash-hero');const hero=dash.querySelector('.dash-hero');const heroCopy=document.createElement('div');heroCopy.innerHTML='<p class="eyebrow">Your next small step</p>';heroCopy.append(hero.querySelector('h2'),hero.querySelector('p:not(.eyebrow)'));hero.prepend(heroCopy);
 const cards=dash.querySelector('.activity-cards');const oldCards=[...cards.children];const findCard=a=>oldCards.find(c=>c.querySelector('[data-action="'+a+'"]'));
 const cardSpecs=[['study','learn','Learn the words','Explore five words at a time: meanings, examples, and phrases.','Start learning','phase-learn'],['flashcards','recall','Recall the meaning','Think first. Flip to check. Give unfamiliar words another look.','Open flashcards','phase-recall'],['writing','write','Make it yours','Use your new words in original sentences with helpful context.','Write a sentence','phase-apply'],['quiz-menu','check','Check your learning','Practice with feedback or take a focused assessment.','Choose a quiz','phase-check'],['games','games','Practice','Match meanings, solve clues, and practice words in context.','Open practice','secondary'],['review','review','Words to revisit','Return to mistakes and words that are ready for another review.','Review words','secondary'],['progress','progress','Your learning record','See your progress across the course and prepare a teacher summary.','View progress','secondary']];
@@ -1062,7 +1083,7 @@ const exportOld=exportBackup;exportBackup=function(){if(!currentUser)return;coll
 const restoreOld=confirmRestore;confirmRestore=function(){const a=pendingImport?.arcade61;restoreOld();if(currentUser&&a&&typeof a==='object'){const clean={drafts:{},best:{}};for(const [k,g]of Object.entries(a.drafts||{}))if(valid(g)&&k===slot(g.kind,g.unit))clean.drafts[k]=g;for(const [k,n]of Object.entries(a.best||{}))if(/^(detective|surgeon)_([1-9]|1[0-5])$/.test(k)&&Number.isFinite(n)&&n>=0&&n<=(k.startsWith('detective')?40:10))clean.best[k]=n;rawWrite(key(),JSON.stringify(clean));updateDashStats();}};actions['confirm-restore']=confirmRestore;
 const logoutOld=logout;logout=async function(){persist();game=null;return logoutOld();};actions.logout=logout;
 const startMatch=initMatchingGame;initMatchingGame=function(){startMatch();if(matchRun){matchRun.label='Matching';saveUser();}};actions.match=initMatchingGame;
-document.querySelectorAll('.footer-credit span').forEach(el=>{if(el.textContent.includes('Studio edition'))el.innerHTML='Small steps. Stronger vocabulary.<br>v1.20 · 11 Dec 2026';});
+document.querySelectorAll('.footer-credit span').forEach(el=>{if(el.textContent.includes('Studio edition'))el.innerHTML='Small steps. Stronger vocabulary.<br>v1.21 · 11 Dec 2026';});
 })();
 
 </script>
@@ -1152,7 +1173,7 @@ const out=logout;logout=async function(){save();run=null;return out();};actions.
 function cleanSaved(a){const result={drafts:{},history:[]};if(!a||typeof a!=='object')return result;for(const [k,r]of Object.entries(a.drafts||{}).slice(0,45))if(valid(r)&&k===r.mode+'_'+r.unit)result.drafts[k]=clone(r);result.history=(Array.isArray(a.history)?a.history:[]).filter(h=>h&&names[h.mode]&&availableUnits.includes(h.unit)&&typeof h.summary==='string').slice(-60);return result;}
 const profile=userProfile;userProfile=function(saved,...args){const p=profile(saved,...args);p.advanced62=cleanSaved(saved?.advanced62);return p;};
 if(currentUser){currentUser.advanced62=cleanSaved(readJSON(currentUser.userKey,{})?.advanced62);updateDashStats();}
-document.querySelectorAll('.footer-credit span').forEach(el=>{if(el.textContent.includes('Studio edition'))el.innerHTML='Small steps. Stronger vocabulary.<br>v1.20 · 11 Dec 2026';});
+document.querySelectorAll('.footer-credit span').forEach(el=>{if(el.textContent.includes('Studio edition'))el.innerHTML='Small steps. Stronger vocabulary.<br>v1.21 · 11 Dec 2026';});
 })();
 
 </script>
@@ -1388,7 +1409,7 @@ const auth=firebase.auth(),db=firebase.firestore();
 const $$=id=>document.getElementById(id);
 let session=null,pendingStudent=null;
 function err(m){const e=$$('entry-error');e.textContent=m;e.hidden=!m;}
-function show(which){for(const id of ['entry-choice','student-form','student-hello','teacher-form'])$$(id).hidden=id!==which;err('');}
+function show(which){for(const id of ['entry-choice','student-form','pin-setup','pin-entry','student-hello','teacher-form'])$(id).hidden=id!==which;err('');}
 function normSid(v){v=String(v||'').trim().toUpperCase().replace(/\s+/g,'');if(/^\d{5,7}$/.test(v))v='S'+v;return /^S\d{5,7}$/.test(v)?v:'';}
 function nice(e){const c=e&&e.code||'';if(c.includes('network'))return 'No internet connection. Check it and try again.';if(c.includes('wrong-password')||c.includes('invalid-credential')||c.includes('invalid-login'))return 'Wrong password.';if(c.includes('too-many'))return 'Too many tries. Wait a minute and try again.';if(c.includes('permission'))return 'Not allowed.';return 'Something went wrong. Try again.';}
 async function ensureAnon(){if(!auth.currentUser)await auth.signInAnonymously();}
@@ -1419,13 +1440,143 @@ $$('student-form').onsubmit=async ev=>{ev.preventDefault();err('');const sid=nor
   const chosen=$$('class-input').value;if(!chosen){err('Choose your class first.');return;}
   if(!sid){err('Type your S number like this: S123456');return;}
   const b=$$('sid-submit');b.disabled=true;b.textContent='Checking…';
-  try{if(auth.currentUser&&auth.currentUser.email)await auth.signOut();await ensureAnon();
+  try{/* The roster is only readable by a signed-in account, so the student signs in first. */
+    if(auth.currentUser&&String(auth.currentUser.email||'').toLowerCase()!==studentEmail(sid))await auth.signOut();
+    await ensureStudentAuth(sid);
     const d=await db.collection('roster').doc(sid).get();
-    if(!d.exists){err('This S number was not found. Check it and try again, or ask your teacher.');return;}
-    if(d.data().cls!==chosen){err('This S number was not found in class '+chosen+'. Check your class and S number.');return;}
+    if(!d.exists){try{await auth.signOut();}catch{}err('This S number was not found. Check it and try again, or ask your teacher.');return;}
+    if(d.data().cls!==chosen){try{await auth.signOut();}catch{}err('This S number was not found in class '+chosen+'. Check your class and S number.');return;}
     pendingStudent={sid,name:d.data().name,cls:d.data().cls};
-    $$('hello-text').textContent='Signed in as '+pendingStudent.name;show('student-hello');
+    await startPinGate(pendingStudent);
   }catch(e){err(nice(e));}finally{b.disabled=false;b.textContent='Continue →';}};
+// 4-digit PIN: set once, then required before the record opens.
+let pinTarget=null,pinRecord=null;
+function pinWaitLeft(sid){try{const f=JSON.parse(localStorage.getItem('ov_pin_fail_'+sid)||'null');return Math.max(0,Math.ceil(((Number(f&&f.until)||0)-Date.now())/1000));}catch(_){return 0;}}
+function pinFailBump(sid){let f={n:0,until:0};try{f=JSON.parse(localStorage.getItem('ov_pin_fail_'+sid)||'null')||f;}catch(_){}
+  f.n=(Number(f.n)||0)+1;if(f.n>=5){const secs=Math.min(300,30*Math.pow(2,f.n-5));f.until=Date.now()+secs*1000;}
+  try{localStorage.setItem('ov_pin_fail_'+sid,JSON.stringify(f));}catch(_){}return f;}
+function pinFailClear(sid){try{localStorage.removeItem('ov_pin_fail_'+sid);}catch(_){}}
+function pinSeen(sid){try{return Number(localStorage.getItem('ov_pin_v_'+sid)||0)||0;}catch(_){return 0;}}
+function pinSeenSet(sid,v){try{localStorage.setItem('ov_pin_v_'+sid,String(Number(v)||0));}catch(_){}}
+async function startPinGate(st){
+  pinTarget=st;pinRecord=null;
+  let d=null;
+  try{d=await db.collection('pins').doc(st.sid).get();}
+  catch(e){err('Could not check your PIN. Check the internet connection and try again.');show('student-form');return;}
+  const rec=d&&d.exists?d.data():null;pinRecord=rec;
+  const version=rec?(Number(rec.version)||0):0,changed=!!rec&&version>pinSeen(st.sid);
+  if(!rec||!rec.pin){
+    const note=$$('pin-setup-note');
+    note.hidden=!changed;note.textContent=changed?'Your teacher reset your PIN. Choose a new one now.':'';
+    $$('pin-new').value='';$$('pin-new2').value='';
+    show('pin-setup');try{$$('pin-new').focus();}catch(_){}
+    return;
+  }
+  const n=$$('pin-entry-note');
+  n.hidden=!changed;n.textContent=changed?'Your teacher changed your PIN. Use the new 4-digit PIN your teacher gave you.':'';
+  $$('pin-entry-head').textContent='Enter your PIN';
+  $$('pin-input').value='';
+  show('pin-entry');try{$$('pin-input').focus();}catch(_){}
+}
+$$('pin-setup').onsubmit=async ev=>{ev.preventDefault();err('');
+  const st=pinTarget;if(!st)return;
+  const a=$$('pin-new').value.trim(),b=$$('pin-new2').value.trim();
+  if(!/^\d{4}$/.test(a)){err('Use exactly 4 digits, numbers only.');return;}
+  if(a!==b){err('The two PINs do not match. Type the same 4 digits twice.');return;}
+  const btn=$$('pin-setup-go');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const version=(pinRecord?(Number(pinRecord.version)||0):0)+1;
+    await db.collection('pins').doc(st.sid).set({sid:st.sid,pin:a,version,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),by:'student',reset:false});
+    pinSeenSet(st.sid,version);pinFailClear(st.sid);
+    $$('hello-text').textContent='Signed in as '+st.name;show('student-hello');
+  }catch(e){err(String((e&&e.code)||'').includes('permission')?'Your PIN could not be saved. Ask your teacher to check the app.':nice(e));}
+  finally{btn.disabled=false;btn.textContent='Save my PIN →';}};
+$$('pin-entry').onsubmit=async ev=>{ev.preventDefault();err('');
+  const st=pinTarget;if(!st)return;
+  const wait=pinWaitLeft(st.sid);
+  if(wait>0){err('Too many wrong tries. Try again in '+wait+' seconds.');return;}
+  const v=$$('pin-input').value.trim();
+  if(!/^\d{4}$/.test(v)){err('Type your 4-digit PIN.');return;}
+  const btn=$$('pin-go');btn.disabled=true;btn.textContent='Checking…';
+  try{
+    let rec=pinRecord;
+    try{const d=await db.collection('pins').doc(st.sid).get();if(d.exists)rec=d.data();}catch(_){}
+    if(rec&&rec.pin&&v===String(rec.pin)){
+      pinFailClear(st.sid);pinSeenSet(st.sid,Number(rec.version)||0);
+      $$('hello-text').textContent='Signed in as '+st.name;show('student-hello');
+    }else{
+      const f=pinFailBump(st.sid),left=pinWaitLeft(st.sid);
+      $$('pin-input').value='';
+      if(left>0)err('Too many wrong tries. Wait '+left+' seconds and try again.');
+      else{const remaining=Math.max(0,5-(Number(f.n)||0));
+        err('Wrong PIN. Try again.'+(remaining?' '+remaining+' '+(remaining===1?'try':'tries')+' left before a short wait.':''));}
+    }
+  }finally{btn.disabled=false;btn.textContent='Continue →';}};
+$$('pin-setup-back').onclick=$$('pin-back').onclick=()=>{pinTarget=null;pendingStudent=null;$$('sid-input').value='';$$('class-input').value='';show('student-form');};
+// 4-digit PIN: set once, then required before the record opens.
+let pinTarget=null,pinRecord=null;
+function pinWaitLeft(sid){try{const f=JSON.parse(localStorage.getItem('ov_pin_fail_'+sid)||'null');return Math.max(0,Math.ceil(((Number(f&&f.until)||0)-Date.now())/1000));}catch(_){return 0;}}
+function pinFailBump(sid){let f={n:0,until:0};try{f=JSON.parse(localStorage.getItem('ov_pin_fail_'+sid)||'null')||f;}catch(_){}
+  f.n=(Number(f.n)||0)+1;if(f.n>=5){const secs=Math.min(300,30*Math.pow(2,f.n-5));f.until=Date.now()+secs*1000;}
+  try{localStorage.setItem('ov_pin_fail_'+sid,JSON.stringify(f));}catch(_){}return f;}
+function pinFailClear(sid){try{localStorage.removeItem('ov_pin_fail_'+sid);}catch(_){}}
+function pinSeen(sid){try{return Number(localStorage.getItem('ov_pin_v_'+sid)||0)||0;}catch(_){return 0;}}
+function pinSeenSet(sid,v){try{localStorage.setItem('ov_pin_v_'+sid,String(Number(v)||0));}catch(_){}}
+async function startPinGate(st){
+  pinTarget=st;pinRecord=null;
+  let d=null;
+  try{d=await db.collection('pins').doc(st.sid).get();}
+  catch(e){err('Could not check your PIN. Check the internet connection and try again.');show('student-form');return;}
+  const rec=d&&d.exists?d.data():null;pinRecord=rec;
+  const version=rec?(Number(rec.version)||0):0,changed=!!rec&&version>pinSeen(st.sid);
+  if(!rec||!rec.pin){
+    const note=$$('pin-setup-note');
+    note.hidden=!changed;note.textContent=changed?'Your teacher reset your PIN. Choose a new one now.':'';
+    $$('pin-new').value='';$$('pin-new2').value='';
+    show('pin-setup');try{$$('pin-new').focus();}catch(_){}
+    return;
+  }
+  const n=$$('pin-entry-note');
+  n.hidden=!changed;n.textContent=changed?'Your teacher changed your PIN. Use the new 4-digit PIN your teacher gave you.':'';
+  $$('pin-entry-head').textContent='Enter your PIN';
+  $$('pin-input').value='';
+  show('pin-entry');try{$$('pin-input').focus();}catch(_){}
+}
+$$('pin-setup').onsubmit=async ev=>{ev.preventDefault();err('');
+  const st=pinTarget;if(!st)return;
+  const a=$$('pin-new').value.trim(),b=$$('pin-new2').value.trim();
+  if(!/^\d{4}$/.test(a)){err('Use exactly 4 digits, numbers only.');return;}
+  if(a!==b){err('The two PINs do not match. Type the same 4 digits twice.');return;}
+  const btn=$$('pin-setup-go');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const version=(pinRecord?(Number(pinRecord.version)||0):0)+1;
+    await db.collection('pins').doc(st.sid).set({sid:st.sid,pin:a,version,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),by:'student',reset:false});
+    pinSeenSet(st.sid,version);pinFailClear(st.sid);
+    $$('hello-text').textContent='Signed in as '+st.name;show('student-hello');
+  }catch(e){err(String((e&&e.code)||'').includes('permission')?'Your PIN could not be saved. Ask your teacher to check the app.':nice(e));}
+  finally{btn.disabled=false;btn.textContent='Save my PIN →';}};
+$$('pin-entry').onsubmit=async ev=>{ev.preventDefault();err('');
+  const st=pinTarget;if(!st)return;
+  const wait=pinWaitLeft(st.sid);
+  if(wait>0){err('Too many wrong tries. Try again in '+wait+' seconds.');return;}
+  const v=$$('pin-input').value.trim();
+  if(!/^\d{4}$/.test(v)){err('Type your 4-digit PIN.');return;}
+  const btn=$$('pin-go');btn.disabled=true;btn.textContent='Checking…';
+  try{
+    let rec=pinRecord;
+    try{const d=await db.collection('pins').doc(st.sid).get();if(d.exists)rec=d.data();}catch(_){}
+    if(rec&&rec.pin&&v===String(rec.pin)){
+      pinFailClear(st.sid);pinSeenSet(st.sid,Number(rec.version)||0);
+      $$('hello-text').textContent='Signed in as '+st.name;show('student-hello');
+    }else{
+      const f=pinFailBump(st.sid),left=pinWaitLeft(st.sid);
+      $$('pin-input').value='';
+      if(left>0)err('Too many wrong tries. Wait '+left+' seconds and try again.');
+      else{const remaining=Math.max(0,5-(Number(f.n)||0));
+        err('Wrong PIN. Try again.'+(remaining?' '+remaining+' '+(remaining===1?'try':'tries')+' left before a short wait.':''));}
+    }
+  }finally{btn.disabled=false;btn.textContent='Continue →';}};
+$$('pin-setup-back').onclick=$$('pin-back').onclick=()=>{pinTarget=null;pendingStudent=null;$$('sid-input').value='';$$('class-input').value='';show('student-form');};
 $$('hello-go').onclick=async()=>{if(!pendingStudent)return;const {sid,name,cls}=pendingStudent;const b=$$('hello-go');b.disabled=true;
   try{
     await ensureStudentAuth(sid);
@@ -1464,7 +1615,7 @@ async function openTeacherDevicePanel(){
   const keys=profileList().map(p=>p.key);for(const k of ['ov_demo_guest','ov_teacher_preview'])if(!keys.includes(k))keys.push(k);
   const rows=[];for(const k of keys){if(k==='ov_teacher_preview')continue;const u=readJSON(k,null);if(!u||typeof u.firstName!=='string'||!u.firstName.trim())continue;const prog=Object.values(u.progress||{});const mastered=prog.filter(x=>isMastered(x)).length;rows.push({cls:u.classId||'—',sid:u.studentId||'—',name:(u.firstName+' '+(u.lastName||'')).trim()||'Learner',xp:Number(u.xp)||0,mastered,games:Number(u.gamesCompleted)||0,visits:Number(u.personalVisits)||0});}
   rows.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-  $('t-body').innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(r.cls)+'</td><td>'+esc(r.sid)+'</td><td>'+esc(r.name)+'</td><td>'+r.xp+'</td><td>'+r.mastered+' / 300</td><td>'+r.games+'</td><td>'+r.visits+'</td><td>—</td></tr>').join(''):'<tr><td colspan="8">No learner has been saved on this device yet. Sign in a student or use the guest entry, then open this panel again.</td></tr>';
+  $('t-body').innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(r.cls)+'</td><td>'+esc(r.sid)+'</td><td>'+esc(r.name)+'</td><td>'+r.xp+'</td><td>'+r.mastered+' / 300</td><td>'+r.games+'</td><td>'+r.visits+'</td><td>—</td><td>—</td></tr>').join(''):'<tr><td colspan="9">No learner has been saved on this device yet. Sign in a student or use the guest entry, then open this panel again.</td></tr>';
   $('t-total').textContent=rows.length;$('t-active').textContent=rows.filter(r=>r.xp>0).length;$('t-xp').textContent=rows.reduce((a,r)=>a+r.xp,0);
   try{$('t-total-lbl').textContent='Learners on this device';$('t-active-lbl').textContent='Have earned XP';$('t-xp-lbl').textContent='Total XP on this device';}catch(_){}
   const opens=Number(rawRead('ov_standalone_opens'))||0;
@@ -1474,17 +1625,36 @@ $('teacher-form').onsubmit=async ev=>{ev.preventDefault();err('');const b=$('tea
   try{if(await teacherCodeMatches(val)){$('teacher-pass').value='';await openTeacherDevicePanel();return;}await auth.signInWithEmailAndPassword(TEACHER_EMAIL,val);$('teacher-pass').value='';enterTeacherApp();}
   catch(e){err(nice(e));}finally{b.disabled=false;b.textContent='Sign in →';}};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+let pinMap={},rosterNames={};
 async function loadTeacher(){const st=$$('t-status');st.textContent='Loading…';
-  try{const [r,p]=await Promise.all([db.collection('roster').get(),db.collection('progress').get()]);
+  try{const [r,p,pi]=await Promise.all([db.collection('roster').get(),db.collection('progress').get(),db.collection('pins').get().catch(()=>({forEach(){}}))]);
     const prog={};p.forEach(d=>prog[d.id]=d.data());
+    pinMap={};try{pi.forEach(d=>pinMap[d.id]=d.data());}catch(_){}
+    rosterNames={};r.forEach(d=>rosterNames[d.id]=d.data().name||'');
     const cls=$$('t-class').value;let rows=[];r.forEach(d=>rows.push({sid:d.id,...d.data()}));
     rows=rows.filter(x=>!cls||x.cls===cls).sort((a,b)=>(a.cls+a.name).localeCompare(b.cls+b.name));
     let act=0,xp=0;
     $$('t-body').innerHTML=rows.map(x=>{const pr=prog[x.sid],s=pr&&pr.state;if(s){act++;xp+=s.xp||0;}
       const when=pr&&pr.updatedAt&&pr.updatedAt.toDate?pr.updatedAt.toDate().toLocaleString():'—';
-      return '<tr'+(s?' class="has-progress"':'')+'><td>'+esc(x.cls)+'</td><td>'+esc(x.sid)+'</td><td>'+esc(x.name)+'</td><td>'+(s?s.xp||0:'—')+'</td><td>'+(s?(s.mastered||0)+' / 300':'—')+'</td><td>'+(s?s.gamesCompleted||0:'—')+'</td><td>'+(s?s.personalVisits||0:'—')+'</td><td>'+esc(when)+'</td></tr>';}).join('');
+      return '<tr'+(s?' class="has-progress"':'')+'><td>'+esc(x.cls)+'</td><td>'+esc(x.sid)+'</td><td>'+esc(x.name)+'</td><td>'+(s?s.xp||0:'—')+'</td><td>'+(s?(s.mastered||0)+' / 300':'—')+'</td><td>'+(s?s.gamesCompleted||0:'—')+'</td><td>'+(s?s.personalVisits||0:'—')+'</td><td class="pin-cell">'+(pinMap[x.sid]&&pinMap[x.sid].pin?esc(pinMap[x.sid].pin):(pinMap[x.sid]&&pinMap[x.sid].reset?'<span class="small">reset</span>':'—'))+' <button type="button" class="pin-btn" data-pin="'+esc(x.sid)+'">Change</button></td><td>'+esc(when)+'</td></tr>';}).join('');
     $$('t-total').textContent=rows.length;$$('t-active').textContent=act;$$('t-xp').textContent=xp;const scope=cls?(' in class '+cls):' in all classes';try{$$('t-total-lbl').textContent='Students'+scope;$$('t-active-lbl').textContent='Have practiced'+scope;$$('t-xp-lbl').textContent='Total XP'+scope;}catch(_){}let vw='?';try{const vs=await db.collection('public').doc('views').get();vw=vs.exists?vs.data().count:0;}catch{}st.textContent='Updated '+new Date().toLocaleTimeString()+' · Total app views (real count): '+vw;
   }catch(e){st.textContent='Could not load: '+nice(e);}}
+$$('t-body').addEventListener('click',async ev=>{
+  const btn=ev.target&&ev.target.closest?ev.target.closest('button[data-pin]'):null;if(!btn)return;
+  const sid=btn.getAttribute('data-pin');if(!sid)return;
+  const cur=(pinMap[sid]&&pinMap[sid].pin)||'';
+  const v=prompt('New 4-digit PIN for '+sid+(rosterNames[sid]?' ('+rosterNames[sid]+')':'')+'.\n\nLeave it empty to reset it, so the student chooses a new PIN at their next sign-in.\n\nCurrent PIN: '+(cur||'not set'),'');
+  if(v===null)return;
+  const next=String(v).trim();
+  if(next&&!/^\d{4}$/.test(next)){alert('Use exactly 4 digits, numbers only. Nothing was changed.');return;}
+  if(!next&&!confirm('Reset the PIN for '+sid+'? The student will choose a new one at their next sign-in.'))return;
+  try{
+    const version=(Number(pinMap[sid]&&pinMap[sid].version)||0)+1;
+    await db.collection('pins').doc(sid).set({sid:sid,pin:next,version:version,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),by:'teacher',reset:!next});
+    await loadTeacher();
+    $$('t-status').textContent=(next?'PIN changed for '+sid+'.':'PIN reset for '+sid+'.')+' The student is told at their next sign-in.';
+  }catch(e){$$('t-status').textContent='Could not save the PIN: '+((e&&e.code)||(e&&e.message)||'unknown error');}
+});
 function openTeacher(){try{localStorage.setItem('oq_no_count','1');}catch{}$$('teacher-overlay').classList.add('open');loadTeacher();}
 function enterTeacherApp(){try{localStorage.setItem('oq_no_count','1');}catch{}
   try{if(!currentUser){currentUser=userProfile(null,'Teacher','','ov_teacher_preview');}currentUnit=currentUser.unit||1;navigate('student-dash');}
@@ -1899,7 +2069,7 @@ html[data-theme=dark] #app-version-stamp{color:#9aa6b8}
 </style>
 <script id="oq-teacher-panel-js">
 (function(){
-  var VERSION = 'v1.20 · 11 Dec 2026';
+  var VERSION = 'v1.21 · 11 Dec 2026';
   var TEACHER = 'ahmed.okap2@gmail.com';
   function stamp(){
     if (document.getElementById('app-version-stamp')) return;
