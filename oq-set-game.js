@@ -221,7 +221,7 @@
   var sent='';
   function track(n){
     if(sent===n) return; sent=n;
-    try{ if(window.goatcounter&&window.goatcounter.count){ window.goatcounter.count({path:'/s/'+n, title:'Student '+n, event:true}); } }catch(e){}
+    try{ if(window.goatcounter&&window.goatcounter.count){ window.goatcounter.count({path:'/s/'+n, title:'Student '+n}); } }catch(e){}
   }
   document.addEventListener('click',function(e){
     var f=document.getElementById('student-form');
