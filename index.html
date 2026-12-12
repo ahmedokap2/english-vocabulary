@@ -1546,7 +1546,8 @@ window.learningCloud={
     const payload=()=>({sid:u.studentId,cls:u.classId||'',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),state:buildState(u)});
     const em=()=>String((auth.currentUser&&auth.currentUser.email)||'').toLowerCase();
     const owner=()=>em()===studentEmail(u.studentId);
-    const isTeacherUser=()=>{try{const u=auth.currentUser;return !!u&&u.uid===String(localStorage.getItem(TEACHER_UID_KEY)||'');}catch(_){return false;}};
+    const isTeacherUser=()=>{try{if(window.OQTeacher&&OQTeacher.state&&OQTeacher.state.isTeacher)return true;}catch(_){}
+      try{const u=auth.currentUser;return !!u&&u.uid===String(localStorage.getItem(TEACHER_UID_KEY)||'');}catch(_){return false;}};
     try{if(!owner()&&!isTeacherUser())await ensureStudentAuth(u.studentId);await ref.set(payload());}
     catch(e){if(String((e&&e.code)||'').includes('permission')&&!isTeacherUser()){await ensureStudentAuth(u.studentId);await ref.set(payload());}else throw e;}},
   async studentLogout(){try{await auth.signOut();}catch{}}
@@ -2016,6 +2017,7 @@ html[data-theme=dark] </style>
   }
   function syncGear(u){
     var isTeacher = false; try { isTeacher = !!u && u.uid === String(localStorage.getItem(TEACHER_UID_KEY) || ''); } catch (e) { isTeacher = false; }
+    try { if (window.OQTeacher && OQTeacher.state && OQTeacher.state.isTeacher) isTeacher = true; } catch (e) {}
     window.__teacherMode = isTeacher;
     var g = document.getElementById('teacher-gear');
     if (g) g.hidden = !isTeacher;
@@ -2024,6 +2026,7 @@ html[data-theme=dark] </style>
     }
   }
   try { firebase.auth().onAuthStateChanged(function(u){ syncGear(u); }); } catch (e) {}
+  try { if (window.OQTeacher) { OQTeacher.onChange(function(st){ syncGear(auth.currentUser); }); OQTeacher.ready(); } } catch (e) {}
   try { setInterval(function(){ try { syncGear(firebase.auth().currentUser); } catch (e) {} }, 900); } catch (e) {}
 })();
 </script>
@@ -2734,6 +2737,7 @@ try{
 </script>
 
 <div data-oqfooter></div>
+<script src="/shared/teacher.js"></script>
 <script src="/shared/footer.js"></script>
 <script src="/shared/nav.js"></script>
 </body>
