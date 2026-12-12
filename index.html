@@ -1441,7 +1441,7 @@ async function ensureStudentAuth(sid){
 function entryHead(t,sub){const w=document.querySelector('.welcome');if(!w)return;const h=w.querySelector('h1'),p=w.querySelector('h1+p');if(h)h.textContent=t;if(p)p.textContent=sub;}
 function helloStep(st,greet){const h=$$('hello-text');if(h)h.hidden=true;entryHead('Signed in as '+st.name,greet);show('student-hello');}
 $$('choose-student').onclick=()=>{entryHead('Sign in','Choose your class and S number to continue.');show('student-form');$$('sid-input').focus();};
-$$('choose-teacher').onclick=()=>{entryHead('Teacher sign in','Enter the teacher password to open the teacher panel.');show('teacher-form');$$('teacher-email').focus();};
+$$('choose-teacher').onclick=()=>{entryHead('Teacher sign in','Enter your teacher email and password to open the teacher panel.');show('teacher-form');$$('teacher-email').focus();};
 $$('student-back').onclick=()=>{entryHead('Sign in','Choose your class and S number to continue.');show('entry-choice');};
 $$('teacher-back').onclick=()=>{entryHead('Sign in','Choose your class and S number to continue.');show('entry-choice');};
 $$('hello-not').onclick=()=>{pendingStudent=null;$$('sid-input').value='';$$('class-input').value='';entryHead('Sign in','Choose your class and S number to continue.');show('student-form');};
