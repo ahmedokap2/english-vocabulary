@@ -1553,18 +1553,6 @@ window.learningCloud={
 };
 // Teacher
 
-async function openTeacherDevicePanel(){
-  try{localStorage.setItem('oq_no_count','1');}catch{}
-  const ov=$('teacher-overlay');ov.classList.add('open');ov.dataset.mode='device';
-  const keys=profileList().map(p=>p.key);for(const k of ['ov_demo_guest','ov_teacher_preview'])if(!keys.includes(k))keys.push(k);
-  const rows=[];for(const k of keys){if(k==='ov_teacher_preview')continue;const u=readJSON(k,null);if(!u||typeof u.firstName!=='string'||!u.firstName.trim())continue;const prog=Object.values(u.progress||{});const mastered=prog.filter(x=>isMastered(x)).length;rows.push({cls:u.classId||'—',sid:u.studentId||'—',name:(u.firstName+' '+(u.lastName||'')).trim()||'Learner',xp:Number(u.xp)||0,mastered,games:Number(u.gamesCompleted)||0,visits:Number(u.personalVisits)||0});}
-  rows.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
-  $('t-body').innerHTML=rows.length?rows.map(r=>'<tr><td>'+esc(r.cls)+'</td><td>'+esc(r.sid)+'</td><td>'+esc(r.name)+'</td><td>'+r.xp+'</td><td>'+r.mastered+' / 300</td><td>'+r.games+'</td><td>'+r.visits+'</td><td>—</td><td>—</td></tr>').join(''):'<tr><td colspan="9">No learner has been saved on this device yet. Sign in a student or use the guest entry, then open this panel again.</td></tr>';
-  $('t-total').textContent=rows.length;$('t-active').textContent=rows.filter(r=>r.xp>0).length;$('t-xp').textContent=rows.reduce((a,r)=>a+r.xp,0);
-  try{$('t-total-lbl').textContent='Learners on this device';$('t-active-lbl').textContent='Have earned XP';$('t-xp-lbl').textContent='Total XP on this device';}catch(_){}
-  const opens=Number(rawRead('ov_standalone_opens'))||0;
-  $('t-status').textContent='Device view · '+rows.length+' learner'+(rows.length===1?'':'s')+' saved on this device · times this app was opened here: '+opens+' · class rosters from the cloud need the teacher account password.';
-}
 $('teacher-form').onsubmit=async ev=>{ev.preventDefault();err('');const b=$('teacher-submit');const val=$('teacher-pass').value;b.disabled=true;b.textContent='Checking…';
   try{
     const email=String(($('teacher-email')&&$('teacher-email').value)||'').trim().toLowerCase();
@@ -1615,8 +1603,8 @@ function startDemo(){try{localStorage.setItem('oq_no_count','1');}catch{}
   catch(e){try{show('entry-choice');}catch(_){}}}
 window.startDemo=startDemo;
 document.getElementById('demo-start').onclick=startDemo;
-$('t-refresh').onclick=()=>{const ov=$('teacher-overlay');if(ov.dataset.mode==='device')openTeacherDevicePanel();else loadTeacher();};$$('t-class').onchange=loadTeacher;
-$('t-signout').onclick=async()=>{const ov=$('teacher-overlay');if(ov.dataset.mode==='device'){ov.classList.remove('open');return;}await auth.signOut();$$('teacher-overlay').classList.remove('open');currentUser=null;navigate('login');show('entry-choice');};
+$('t-refresh').onclick=()=>{loadTeacher();};$$('t-class').onchange=loadTeacher;
+$('t-signout').onclick=async()=>{const ov=$('teacher-overlay');await auth.signOut();$$('teacher-overlay').classList.remove('open');currentUser=null;navigate('login');show('entry-choice');};
 // roster import (teacher only; data is pasted, never stored in the page)
 const imp=document.createElement('details');imp.style.marginTop='14px';
 imp.innerHTML='<summary>Import / update roster (JSON)</summary><p class="small">Paste JSON like {"S123456":{"name":"Ali","class":"7D"}}</p><textarea id="t-import" rows="5" style="width:100%"></textarea><button id="t-import-go" type="button">Import</button> <span id="t-import-msg" class="small"></span>';
