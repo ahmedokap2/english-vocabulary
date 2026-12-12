@@ -256,6 +256,40 @@ main{max-width:1240px;padding:25px 24px 70px}.panel{background:#fffdf7e6;border-
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/logo/apple-touch-icon-180.png">
 <link rel="manifest" href="/assets/logo/site.webmanifest">
 <!-- /oq:icons -->
+
+<style id="oqab-drawer-dark-home">
+@font-face {
+  font-family: 'Oqab Drawer Bree';
+  src: url('https://fonts.gstatic.com/s/breeserif/v18/4UaHrEJCrhhnVA3DgluA96rp5w.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+/* Keep the shared Home drawer appearance inside the dark Vocabulary page. */
+html[data-theme=dark] #oqnav {
+  align-items: stretch; flex-wrap: nowrap; gap: 0; max-width: none;
+  font: 16px/normal 'Oqab Drawer Bree', Georgia, serif; color-scheme: light;
+}
+html[data-theme=dark] #oqnav .oqnav-head { padding: 14.4px 16px; gap: 9.6px; }
+html[data-theme=dark] #oqnav .oqnav-head .t { font-size: 16.8px; }
+html[data-theme=dark] #oqnav .oqnav-head .s { font-size: 12.8px; }
+html[data-theme=dark] #oqnav .oqnav-close {
+  width: 38.4px; height: 38.4px; min-height: 0; padding: 1px 6px;
+  border: 1px solid rgba(255,255,255,.35); border-radius: 9.6px;
+  background: rgba(255,255,255,.12); color: #fff; font: 400 19.2px/1 Arial,sans-serif;
+}
+html[data-theme=dark] #oqnav .oqnav-close:hover,
+html[data-theme=dark] #oqnav .oqnav-close:focus-visible { background: rgba(255,255,255,.24); }
+html[data-theme=dark] #oqnav .oqnav-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+html[data-theme=dark] #oqnav ul { padding: 8px 0; }
+html[data-theme=dark] #oqnav a {
+  font-size: 16.32px; line-height: normal; gap: 9.6px;
+  padding: 13.6px 16px; min-height: 46.4px;
+}
+html[data-theme=dark] #oqnav .oqnav-tools { margin: 6.4px 0 0; padding: 9.6px 16px; }
+html[data-theme=dark] #oqnav .oqnav-wa { margin: 14.4px 16px 17.6px; border-radius: 11.2px; }
+html[data-theme=dark] #oqnav .oqnav-foot { padding: 12.8px 16px 19.2px; font-size: 12.48px; }
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main-container">Skip to activity</a>
@@ -1342,7 +1376,7 @@ html[data-theme=dark] th{background:#1f3447;color:var(--ink)}
 html[data-theme=dark] td,html[data-theme=dark] th{border-color:#33465a}
 html[data-theme=dark] .write-rubric{background:#0f1a24;color:var(--ink)}
 html[data-theme=dark] .game-badge{background:#1f3a33;color:#a9e0c8}
-html[data-theme=dark] summary,html[data-theme=dark] a{color:#7cd0f5}
+html[data-theme=dark] summary,html[data-theme=dark] a:not(.oqnav a){color:#7cd0f5}
 html[data-theme=dark] .contact-links a{background:#1d3042;color:var(--ink);border-color:#33465a}
 html[data-theme=dark] .contact-links small{color:#a9b8c6}
 html[data-theme=dark] dialog::backdrop{background:#000b}
