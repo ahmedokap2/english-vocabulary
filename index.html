@@ -260,7 +260,7 @@ main{max-width:1240px;padding:25px 24px 70px}.panel{background:#fffdf7e6;border-
   <div id="save-strip" role="status" aria-live="polite"><span id="save-state">Sign in with your S number and your progress is saved to it.</span> <button data-action="reload-latest" id="reload-latest" hidden>Load latest saved progress</button><button data-action="start-fresh" id="start-fresh" hidden>Start a new learner</button><button data-action="export-backup" id="save-backup" hidden>Download backup</button></div><div id="teacher-overlay" aria-label="Teacher dashboard"><div class="oq-t-head"><img class="oq-avatar" src="photo-96.webp" width="52" height="52" alt="Mr. Ahmed Oqab" decoding="async"><h1>Teacher dashboard</h1></div><div class="t-settings"><h2>Settings</h2><p class="small">Signed in as the teacher. You are in the app itself, the same app the students use; this gear in the header is the only difference. Close this panel and the app stays open, and the gear stays in the header to come back here.</p><p class="small"><b>What this panel controls today:</b> the class rosters and every student's live progress (all classes or one class), each student's 4-digit PIN, refresh, and sign out. Editing lessons, questions or progress numbers is not built yet - the gear is in place so it can grow there.</p><p class="small"><b>Two ways in:</b> the teacher code opens the device view - the learners saved on this device, with their XP, words mastered and practice counts. The teacher account password loads the cloud class rosters.</p><p class="small">Version: <b>v1.27 · 11 Dec 2026</b></p></div><p class="small">Created by Mr. Ahmed Oqab · <a href="https://wa.me/966599840950" target="_blank" rel="noopener">WhatsApp SA</a></p>
 <div class="tbar"><select id="t-class"><option value="">All classes</option><option>7D</option><option>7E</option><option>7H</option></select><button id="t-refresh" type="button">Refresh</button><button id="t-signout" type="button">Sign out</button><button id="t-close" type="button">Close</button><span id="t-status" class="small"></span></div>
 <div class="cards"><div class="card"><b id="t-total">0</b><span id="t-total-lbl">Students</span></div><div class="card"><b id="t-active">0</b><span id="t-active-lbl">Have practiced</span></div><div class="card"><b id="t-xp">0</b><span id="t-xp-lbl">Total XP</span></div></div>
-<div style="overflow:auto;margin-top:10px"><table><thead><tr><th>Class</th><th>S number</th><th>Name</th><th>XP</th><th>Words mastered</th><th>Practice</th><th>Visits</th><th>PIN</th><th>Last active</th></tr></thead><tbody id="t-body"></tbody></table></div></div><main id="main-container" tabindex="-1">
+<div style="overflow:auto;margin-top:10px"><table><thead><tr><th>Class</th><th>S number</th><th>Name</th><th>Vocabulary</th><th>MAP</th><th>Grammar</th><th>Diagnostic</th><th>Last seen</th><th>Status</th></tr></thead><tbody id="t-body"></tbody></table></div></div><main id="main-container" tabindex="-1">
     <section id="view-login" class="view narrow">
       <div class="panel welcome" id="entry-panel">
   <p class="eyebrow">300 words · Fifteen units</p><h1>Sign in</h1><p>Learn meanings, practice in context, and build your confidence.</p>
@@ -1564,20 +1564,53 @@ $('teacher-form').onsubmit=async ev=>{ev.preventDefault();err('');const b=$('tea
   catch(e){err(nice(e));}finally{b.disabled=false;b.textContent='Sign in →';}};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 let pinMap={},rosterNames={};
-async function loadTeacher(){const st=$$('t-status');st.textContent='Loading…';
-  try{const [r,p,pi]=await Promise.all([db.collection('roster').get(),db.collection('progress').get(),db.collection('pins').get().catch(()=>({forEach(){}}))]);
-    const prog={};p.forEach(d=>prog[d.id]=d.data());
-    pinMap={};try{pi.forEach(d=>pinMap[d.id]=d.data());}catch(_){}
-    rosterNames={};r.forEach(d=>rosterNames[d.id]=d.data().name||'');
-    const cls=$$('t-class').value;let rows=[];r.forEach(d=>rows.push({sid:d.id,...d.data()}));
-    rows=rows.filter(x=>!cls||x.cls===cls).sort((a,b)=>(a.cls+a.name).localeCompare(b.cls+b.name));
-    let act=0,xp=0;
-    $$('t-body').innerHTML=rows.map(x=>{const pr=prog[x.sid],s=pr&&pr.state;if(s){act++;xp+=s.xp||0;}
-      const when=pr&&pr.updatedAt&&pr.updatedAt.toDate?pr.updatedAt.toDate().toLocaleString():'—';
-      return '<tr'+(s?' class="has-progress"':'')+'><td>'+esc(x.cls)+'</td><td>'+esc(x.sid)+'</td><td>'+esc(x.name)+'</td><td>'+(s?s.xp||0:'—')+'</td><td>'+(s?(s.mastered||0)+' / 300':'—')+'</td><td>'+(s?s.gamesCompleted||0:'—')+'</td><td>'+(s?s.personalVisits||0:'—')+'</td><td class="pin-cell">'+(pinMap[x.sid]&&pinMap[x.sid].pin?esc(pinMap[x.sid].pin):(pinMap[x.sid]&&pinMap[x.sid].reset?'<span class="small">reset</span>':'—'))+' <button type="button" class="pin-btn" data-pin="'+esc(x.sid)+'">Change</button></td><td>'+esc(when)+'</td></tr>';}).join('');
-    $$('t-total').textContent=rows.length;$$('t-active').textContent=act;$$('t-xp').textContent=xp;const scope=cls?(' in class '+cls):' in all classes';try{$$('t-total-lbl').textContent='Students'+scope;$$('t-active-lbl').textContent='Have practiced'+scope;$$('t-xp-lbl').textContent='Total XP'+scope;}catch(_){}let vw='?';try{const vs=await db.collection('public').doc('views').get();vw=vs.exists?vs.data().count:0;}catch{}st.textContent='Updated '+new Date().toLocaleTimeString()+' · Total app views (real count): '+vw;
-  }catch(e){st.textContent='Could not load: '+nice(e);}}
-$$('t-body').addEventListener('click',async ev=>{
+async function loadTeacher(){
+  const st=$$('t-status');st.textContent='Loading…';
+  try{
+    const me=(window.OQTeacher&&OQTeacher.state&&OQTeacher.state.isTeacher)?OQTeacher.state.uid:'';
+    if(!me){st.textContent='Sign in as the teacher first, in the header.';return;}
+    // same data the site uses: classes owned by this teacher, students in them,
+    // and each student's synced progress
+    const clsSnap=await db.collection('classes').where('teacherUid','==',me).get();
+    const myClasses={};clsSnap.forEach(d=>{myClasses[d.id]=(d.data()||{}).label||d.id;});
+    const uSnap=await db.collection('users').get();
+    const rows=[];
+    uSnap.forEach(d=>{const v=d.data()||{};if(v.role&&v.role!=='student')return;if(!myClasses[v.classId])return;
+      rows.push({uid:d.id,code:v.code||'',name:v.displayName||'',cls:myClasses[v.classId],classId:v.classId,disabled:!!v.disabled,last:v.lastSeenAt||v.createdAt||''});});
+    rows.sort((a,b)=>(a.cls+a.code).localeCompare(b.cls+b.code));
+    const sums={};
+    await Promise.all(rows.map(async r=>{
+      try{const p=await db.collection('progress').doc(r.uid).collection('sections').get();
+        const by={};p.forEach(d=>by[d.id]=(d.data()||{}).summary||{});sums[r.uid]=by;}catch(e){sums[r.uid]={};}
+    }));
+    function cell(uid,sec){
+      const sm=(sums[uid]||{})[sec];
+      if(!sm)return '—';
+      const pct=(typeof sm.masteryPct==='number')?sm.masteryPct+'%':'—';
+      return pct+(typeof sm.itemsDone==='number'?' ('+sm.itemsDone+')':'');
+    }
+    const filter=$$('t-class')?$$('t-class').value:'';
+    const shown=rows.filter(r=>!filter||r.cls===filter);
+    $$('t-body').innerHTML=shown.map(r=>{
+      const vocab=(sums[r.uid]||{}).vocabulary||{};
+      const words=(typeof vocab.itemsDone==='number')?vocab.itemsDone:0;
+      const last=r.last?String(r.last).slice(0,10):'—';
+      return '<tr><td>'+esc(r.cls)+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td>'
+        +'<td>'+(typeof vocab.masteryPct==='number'?vocab.masteryPct+'%':'—')+'</td>'
+        +'<td>'+esc(cell(r.uid,'map'))+'</td><td>'+esc(cell(r.uid,'grammar'))+'</td><td>'+esc(cell(r.uid,'diagnostic'))+'</td>'
+        +'<td>'+esc(last)+'</td>'
+        +'<td>'+(r.disabled?'Disabled':'Active')+'</td></tr>';
+    }).join('')||'<tr><td colspan="9">No students in your classes yet.</td></tr>';
+    $$('t-total').textContent=shown.length;
+    let act=0;shown.forEach(r=>{const s=sums[r.uid]||{};if(Object.keys(s).length)act++;});
+    $$('t-active').textContent=act;
+    const xp=shown.reduce((n,r)=>n+((((sums[r.uid]||{}).vocabulary||{}).itemsDone)||0),0);
+    $$('t-xp').textContent=xp;
+    st.textContent='Read from each student\'s synced progress.';
+  }catch(e){st.textContent='Could not load: '+((e&&e.code)||(e&&e.message)||'unknown error');}
+}
+$$('t-body').addEventListener('click',async ev=>{return; // PIN resets now live in the teacher console at /teacher/
+
   const btn=ev.target&&ev.target.closest?ev.target.closest('button[data-pin]'):null;if(!btn)return;
   const sid=btn.getAttribute('data-pin');if(!sid)return;
   const cur=(pinMap[sid]&&pinMap[sid].pin)||'';
