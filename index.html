@@ -1448,7 +1448,9 @@ async function ensureStudentAuth(sid){
 function entryHead(t,sub){const w=document.querySelector('.welcome');if(!w)return;const h=w.querySelector('h1'),p=w.querySelector('h1+p');if(h)h.textContent=t;if(p)p.textContent=sub;}
 function helloStep(st,greet){const h=$$('hello-text');if(h)h.hidden=true;entryHead('Signed in as '+st.name,greet);show('student-hello');}
 $$('choose-student').onclick=()=>{entryHead('Sign in','Choose your class and S number to continue.');show('student-form');$$('sid-input').focus();};
-$$('choose-teacher').onclick=()=>{entryHead('Teacher sign in','Enter your teacher email and password to open the teacher panel.');show('teacher-form');$$('teacher-email').focus();};
+window.OQTeacherPanel=openTeacher;
+(function(){const ct=$('choose-teacher');if(ct)ct.remove();})();
+if(window.OQTeacher&&OQTeacher.onChange)OQTeacher.onChange(function(st){try{if(st&&st.isTeacher&&window.OQTeacherPanel&&location.hash==='#teacher')openTeacher();}catch(e){}});
 $$('student-back').onclick=()=>{entryHead('Sign in','Choose your class and S number to continue.');show('entry-choice');};
 $$('teacher-back').onclick=()=>{entryHead('Sign in','Choose your class and S number to continue.');show('entry-choice');};
 $$('hello-not').onclick=()=>{pendingStudent=null;$$('sid-input').value='';$$('class-input').value='';entryHead('Sign in','Choose your class and S number to continue.');show('student-form');};
@@ -1575,20 +1577,29 @@ let pinMap={},rosterNames={};
 async function loadTeacher(){
   const st=$$('t-status');st.textContent='Loading…';
   try{
-    const me=(window.OQTeacher&&OQTeacher.state&&OQTeacher.state.isTeacher)?OQTeacher.state.uid:'';
+    if(!(window.OQTeacher&&OQTeacher.ready)){st.textContent='The teacher sign-in did not load. Reload the page and try again.';return;}
+    const tstate=await OQTeacher.ready();
+    const tdb=OQTeacher.db();
+    const me=(tstate&&tstate.isTeacher)?tstate.uid:'';
     if(!me){st.textContent='Sign in as the teacher first, in the header.';return;}
     // same data the site uses: classes owned by this teacher, students in them,
-    // and each student's synced progress
-    const clsSnap=await db.collection('classes').where('teacherUid','==',me).get();
+    // and each student's synced progress. The teacher module holds the students
+    // project; this page's own db is the vocabulary project and has none of it.
+    const clsSnap=await tdb.collection('classes').where('teacherUid','==',me).get();
     const myClasses={};clsSnap.forEach(d=>{myClasses[d.id]=(d.data()||{}).label||d.id;});
-    const uSnap=await db.collection('users').get();
+    const sel=$$('t-class');
+    if(sel){
+      const want='<option value="">All classes</option>'+Object.keys(myClasses).map(id=>'<option>'+esc(myClasses[id])+'</option>').join('');
+      if(sel.getAttribute('data-oq-filled')!==want){const keep=sel.value;sel.innerHTML=want;sel.value=keep;sel.setAttribute('data-oq-filled',want);}
+    }
+    const uSnap=await tdb.collection('users').get();
     const rows=[];
     uSnap.forEach(d=>{const v=d.data()||{};if(v.role&&v.role!=='student')return;if(!myClasses[v.classId])return;
       rows.push({uid:d.id,code:v.code||'',name:v.displayName||'',cls:myClasses[v.classId],classId:v.classId,disabled:!!v.disabled,last:v.lastSeenAt||v.createdAt||''});});
     rows.sort((a,b)=>(a.cls+a.code).localeCompare(b.cls+b.code));
     const sums={};
     await Promise.all(rows.map(async r=>{
-      try{const p=await db.collection('progress').doc(r.uid).collection('sections').get();
+      try{const p=await tdb.collection('progress').doc(r.uid).collection('sections').get();
         const by={};p.forEach(d=>by[d.id]=(d.data()||{}).summary||{});sums[r.uid]=by;}catch(e){sums[r.uid]={};}
     }));
     function cell(uid,sec){
@@ -1646,7 +1657,7 @@ function startDemo(){try{localStorage.setItem('oq_no_count','1');}catch{}
 window.startDemo=startDemo;
 document.getElementById('demo-start').onclick=startDemo;
 $('t-refresh').onclick=()=>{loadTeacher();};$$('t-class').onchange=loadTeacher;
-$('t-signout').onclick=async()=>{const ov=$('teacher-overlay');await auth.signOut();$$('teacher-overlay').classList.remove('open');currentUser=null;navigate('login');show('entry-choice');};
+$('t-signout').onclick=async()=>{if(window.OQTeacher&&OQTeacher.signOut)await OQTeacher.signOut();$$('teacher-overlay').classList.remove('open');currentUser=null;navigate('login');show('entry-choice');};
 // roster import (teacher only; data is pasted, never stored in the page)
 const imp=document.createElement('details');imp.style.marginTop='14px';
 imp.innerHTML='<summary>Import / update roster (JSON)</summary><p class="small">Paste JSON like {"S123456":{"name":"Ali","class":"7D"}}</p><textarea id="t-import" rows="5" style="width:100%"></textarea><button id="t-import-go" type="button">Import</button> <span id="t-import-msg" class="small"></span>';
