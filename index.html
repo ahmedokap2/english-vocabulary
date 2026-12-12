@@ -305,6 +305,8 @@ main{max-width:1240px;padding:25px 24px 70px}.panel{background:#fffdf7e6;border-
     <button id="hello-not" class="full" type="button">Not me</button>
   </div>
   <form id="teacher-form" class="entry-form" hidden autocomplete="off">
+    <label for="teacher-email">Teacher email</label>
+    <input id="teacher-email" type="email" autocomplete="username" inputmode="email" required>
     <label for="teacher-pass">Teacher password</label>
     <input id="teacher-pass" type="password" autocomplete="current-password" required>
     <button id="teacher-submit" class="primary full" type="submit">Sign in →</button>
@@ -1408,7 +1410,7 @@ if(typeof actions==='object'&&actions&&actions.navigate)actions.navigate=navigat
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script>(function(){
 const CFG={"apiKey":"AIzaSyD5W-faAaLUt4Y1ZcRBNBEp--IemmTcGzc","authDomain":"english-vocabulary-53522.firebaseapp.com","projectId":"english-vocabulary-53522","storageBucket":"english-vocabulary-53522.firebasestorage.app","messagingSenderId":"914746126048","appId":"1:914746126048:web:8603d807c6dfd8e8e66a85"};
-const TEACHER_EMAIL='ahmed.okap2@gmail.com';
+const TEACHER_UID_KEY='oq_teacher_uid';
 firebase.initializeApp(CFG);
 const auth=firebase.auth(),db=firebase.firestore();
 const $$=id=>document.getElementById(id);
@@ -1438,7 +1440,7 @@ async function ensureStudentAuth(sid){
 function entryHead(t,sub){const w=document.querySelector('.welcome');if(!w)return;const h=w.querySelector('h1'),p=w.querySelector('h1+p');if(h)h.textContent=t;if(p)p.textContent=sub;}
 function helloStep(st,greet){const h=$$('hello-text');if(h)h.hidden=true;entryHead('Signed in as '+st.name,greet);show('student-hello');}
 $$('choose-student').onclick=()=>{entryHead('Sign in','Choose your class and S number to continue.');show('student-form');$$('sid-input').focus();};
-$$('choose-teacher').onclick=()=>{entryHead('Teacher sign in','Enter the teacher password to open the teacher panel.');show('teacher-form');$$('teacher-pass').focus();};
+$$('choose-teacher').onclick=()=>{entryHead('Teacher sign in','Enter the teacher password to open the teacher panel.');show('teacher-form');$$('teacher-email').focus();};
 $$('student-back').onclick=()=>{entryHead('Sign in','Choose your class and S number to continue.');show('entry-choice');};
 $$('teacher-back').onclick=()=>{entryHead('Sign in','Choose your class and S number to continue.');show('entry-choice');};
 $$('hello-not').onclick=()=>{pendingStudent=null;$$('sid-input').value='';$$('class-input').value='';entryHead('Sign in','Choose your class and S number to continue.');show('student-form');};
@@ -1544,14 +1546,13 @@ window.learningCloud={
     const payload=()=>({sid:u.studentId,cls:u.classId||'',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),state:buildState(u)});
     const em=()=>String((auth.currentUser&&auth.currentUser.email)||'').toLowerCase();
     const owner=()=>em()===studentEmail(u.studentId);
-    const isTeacherUser=()=>em()===String(TEACHER_EMAIL).toLowerCase();
+    const isTeacherUser=()=>{try{const u=auth.currentUser;return !!u&&u.uid===String(localStorage.getItem(TEACHER_UID_KEY)||'');}catch(_){return false;}};
     try{if(!owner()&&!isTeacherUser())await ensureStudentAuth(u.studentId);await ref.set(payload());}
     catch(e){if(String((e&&e.code)||'').includes('permission')&&!isTeacherUser()){await ensureStudentAuth(u.studentId);await ref.set(payload());}else throw e;}},
   async studentLogout(){try{await auth.signOut();}catch{}}
 };
 // Teacher
-const TEACHER_CODE_SALT='oqab-games-lock',TEACHER_CODE_HASH='9fab483a31187af096e32684f45a02b27f629c1af8da23ee83c33f196a49b3db';
-async function teacherCodeMatches(v){try{if(!window.crypto||!crypto.subtle)return false;const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(TEACHER_CODE_SALT+':'+String(v||'')));return Array.prototype.map.call(new Uint8Array(h),b=>b.toString(16).padStart(2,'0')).join('')===TEACHER_CODE_HASH;}catch(_){return false;}}
+
 async function openTeacherDevicePanel(){
   try{localStorage.setItem('oq_no_count','1');}catch{}
   const ov=$('teacher-overlay');ov.classList.add('open');ov.dataset.mode='device';
@@ -1565,7 +1566,12 @@ async function openTeacherDevicePanel(){
   $('t-status').textContent='Device view · '+rows.length+' learner'+(rows.length===1?'':'s')+' saved on this device · times this app was opened here: '+opens+' · class rosters from the cloud need the teacher account password.';
 }
 $('teacher-form').onsubmit=async ev=>{ev.preventDefault();err('');const b=$('teacher-submit');const val=$('teacher-pass').value;b.disabled=true;b.textContent='Checking…';
-  try{if(await teacherCodeMatches(val)){$('teacher-pass').value='';await openTeacherDevicePanel();return;}await auth.signInWithEmailAndPassword(TEACHER_EMAIL,val);$('teacher-pass').value='';enterTeacherApp();}
+  try{
+    const email=String(($('teacher-email')&&$('teacher-email').value)||'').trim().toLowerCase();
+    if(!email){err('Enter your email and your password.');b.disabled=false;b.textContent='Sign in →';return;}
+    const cred=await auth.signInWithEmailAndPassword(email,val);
+    try{if(cred&&cred.user)localStorage.setItem('oq_teacher_uid',cred.user.uid);}catch(_){}
+    $('teacher-pass').value='';enterTeacherApp();}
   catch(e){err(nice(e));}finally{b.disabled=false;b.textContent='Sign in →';}};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 let pinMap={},rosterNames={};
@@ -2013,7 +2019,7 @@ html[data-theme=dark] #app-version-stamp{color:#9aa6b8}
 <script id="oq-teacher-panel-js">
 (function(){
   var VERSION = 'v1.27 · 11 Dec 2026';
-  var TEACHER = 'ahmed.okap2@gmail.com';
+  var TEACHER_UID_KEY = 'oq_teacher_uid';
   function stamp(){
     if (document.getElementById('app-version-stamp')) return;
     var d = document.createElement('div');
@@ -2033,7 +2039,7 @@ html[data-theme=dark] #app-version-stamp{color:#9aa6b8}
     if (close) close.onclick = function(){ overlay.classList.remove('open'); };
   }
   function syncGear(u){
-    var isTeacher = !!u && String(u.email || '').toLowerCase() === TEACHER;
+    var isTeacher = false; try { isTeacher = !!u && u.uid === String(localStorage.getItem(TEACHER_UID_KEY) || ''); } catch (e) { isTeacher = false; }
     window.__teacherMode = isTeacher;
     var g = document.getElementById('teacher-gear');
     if (g) g.hidden = !isTeacher;
