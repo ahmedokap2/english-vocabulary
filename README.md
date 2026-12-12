@@ -5,6 +5,5 @@ Vocabulary practice app for 300 words in 15 units, with hard Set 1 / Set 2 quizz
 Created by Mr. Ahmed Oqab
 
 - WhatsApp Saudi Arabia: https://wa.me/966599840950
-- WhatsApp Egypt: https://wa.me/201154348709
 
 This repository contains the app only. No student names or student numbers are stored here.
