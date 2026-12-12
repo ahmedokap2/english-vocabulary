@@ -1468,7 +1468,7 @@ async function startPinGate(st){
   pinTarget=st;pinRecord=null;
   let d=null;
   try{d=await db.collection('pins').doc(st.sid).get();}
-  catch(e){err('Could not check your PIN. Check the internet connection and try again.');show('student-form');return;}
+  catch(e){const denied=String((e&&e.code)||'').includes('permission');show('student-form');err(denied?'Your PIN could not be checked. Ask your teacher to check the app.':'Could not check your PIN. Check the internet connection and try again.');return;}
   const rec=d&&d.exists?d.data():null;pinRecord=rec;
   const seen=pinSeen(st.sid),version=rec?(Number(rec.version)||0):0,changed=!!rec&&seen>0&&version>seen;
   if(!rec||!rec.pin){
